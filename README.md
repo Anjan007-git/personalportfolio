@@ -4,7 +4,7 @@ The personal portfolio of **Anjan Prajapati** — AI engineer and full-stack dev
 
 Featuring:
 - Interactive macOS desktop simulation with draggables, windows, dock, and terminal
-- Responsive layouts with customized typography, shaders, and animations
+- Responsive layouts with customized typography,and animations
 - Next.js dynamic chunk loading, RSC payload streaming, and Next.js Image Optimization
 - Working contact form submission with server action processing
 - 100% desktop, tablet, and mobile responsiveness
