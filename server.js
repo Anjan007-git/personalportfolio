@@ -41,6 +41,7 @@ const MIME_TYPES = {
 function sendFile(res, filePath, contentType) {
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
+      console.log(`[404 NOT FOUND] ${filePath}`);
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 Not Found');
       return;
@@ -64,6 +65,7 @@ function sendFile(res, filePath, contentType) {
 const server = http.createServer((req, res) => {
   const parsedUrl = url.parse(req.url, true);
   let pathname = decodeURIComponent(parsedUrl.pathname);
+  console.log(`[REQ ${req.method}] ${pathname}`);
 
   // 0. Handle POST (e.g. Contact Form Server Action)
   if (req.method === 'POST') {
