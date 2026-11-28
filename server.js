@@ -49,7 +49,8 @@ function sendFile(res, filePath, contentType, cacheControl) {
 
     const ext = path.extname(filePath).toLowerCase();
     const mime = contentType || MIME_TYPES[ext] || 'application/octet-stream';
-    const cache = cacheControl || (ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable');
+    const isMedia = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.ico'].includes(ext);
+    const cache = cacheControl || (ext === '.html' || isMedia ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable');
 
     res.writeHead(200, {
       'Content-Type': mime,
@@ -128,6 +129,30 @@ const server = http.createServer((req, res) => {
     const imgParam = parsedUrl.query.url;
     if (imgParam) {
       const decodedImg = decodeURIComponent(imgParam);
+      const baseName = path.basename(decodedImg);
+      const isPortrait = baseName.includes('Anjan_Prajapati') || baseName.includes('Blue Rim Light');
+      const isCard = baseName.includes('anjan-card') || baseName.includes('tanish-card');
+
+      if (isPortrait) {
+        const w = parseInt(parsedUrl.query.w, 10) || 384;
+        const candidateKey = `/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FBlue%20Rim%20Light%20Portrait.c4a95cbb.png&w=${w}&q=75`;
+        if (imageMap[candidateKey] && fs.existsSync(path.join(PUBLIC_DIR, imageMap[candidateKey]))) {
+          return sendFile(res, path.join(PUBLIC_DIR, imageMap[candidateKey]), null, 'no-cache, must-revalidate');
+        }
+        const directAsset = path.join(PUBLIC_DIR, '_next', 'static', 'media', 'Anjan_Prajapati.png');
+        if (fs.existsSync(directAsset)) {
+          return sendFile(res, directAsset, 'image/png', 'no-cache, must-revalidate');
+        }
+      }
+
+      if (isCard) {
+        const w = parseInt(parsedUrl.query.w, 10) || 640;
+        const candidateKey = `/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fanjan-card.d1f0a3aa.png&w=${w}&q=75`;
+        if (imageMap[candidateKey] && fs.existsSync(path.join(PUBLIC_DIR, imageMap[candidateKey]))) {
+          return sendFile(res, path.join(PUBLIC_DIR, imageMap[candidateKey]), null, 'no-cache, must-revalidate');
+        }
+      }
+
       // Look for original asset
       const directPath = path.join(PUBLIC_DIR, decodedImg.replace(/^\//, ''));
       if (fs.existsSync(directPath)) {
