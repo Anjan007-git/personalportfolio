@@ -39,7 +39,7 @@ const MIME_TYPES = {
   '.xml': 'application/xml; charset=utf-8'
 };
 
-function sendFile(res, filePath, contentType) {
+function sendFile(res, filePath, contentType, cacheControl) {
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -49,12 +49,13 @@ function sendFile(res, filePath, contentType) {
 
     const ext = path.extname(filePath).toLowerCase();
     const mime = contentType || MIME_TYPES[ext] || 'application/octet-stream';
+    const cache = cacheControl || (ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable');
 
     res.writeHead(200, {
       'Content-Type': mime,
       'Content-Length': stats.size,
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable'
+      'Cache-Control': cache
     });
 
     const stream = fs.createReadStream(filePath);
@@ -116,11 +117,11 @@ const server = http.createServer((req, res) => {
   // 3. Handle Next.js image optimizer requests
   if (pathname === '/_next/image') {
     const rawUrl = req.url;
-    // Check in imageMap
+    // If imageMap has this exact request, serve cached file with no-cache so browser re-checks
     if (imageMap[rawUrl]) {
       const cachedFile = path.join(PUBLIC_DIR, imageMap[rawUrl]);
       if (fs.existsSync(cachedFile)) {
-        return sendFile(res, cachedFile);
+        return sendFile(res, cachedFile, null, 'no-cache, must-revalidate');
       }
     }
     // Try unescaped or alternative matches
@@ -130,7 +131,7 @@ const server = http.createServer((req, res) => {
       // Look for original asset
       const directPath = path.join(PUBLIC_DIR, decodedImg.replace(/^\//, ''));
       if (fs.existsSync(directPath)) {
-        return sendFile(res, directPath);
+        return sendFile(res, directPath, null, 'no-cache, must-revalidate');
       }
     }
   }
