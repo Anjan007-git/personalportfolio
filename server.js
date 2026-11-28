@@ -35,13 +35,13 @@ const MIME_TYPES = {
   '.ttf': 'font/ttf',
   '.pdf': 'application/pdf',
   '.rsc': 'text/x-component; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 };
 
 function sendFile(res, filePath, contentType) {
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      console.log(`[404 NOT FOUND] ${filePath}`);
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 Not Found');
       return;
@@ -65,15 +65,19 @@ function sendFile(res, filePath, contentType) {
 const server = http.createServer((req, res) => {
   const parsedUrl = url.parse(req.url, true);
   let pathname = decodeURIComponent(parsedUrl.pathname);
-  console.log(`[REQ ${req.method}] ${pathname}`);
 
-  // 0. Handle POST (e.g. Contact Form Server Action)
+  // 0. Handle POST requests
   if (req.method === 'POST') {
+    // If it's Vercel telemetry, respond 204 immediately
+    if (pathname.includes('/view') || pathname.includes('/vitals')) {
+      res.writeHead(204, { 'Access-Control-Allow-Origin': '*' });
+      res.end();
+      return;
+    }
+
     let body = '';
     req.on('data', chunk => body += chunk);
     req.on('end', () => {
-      console.log(`Received contact form submission on ${pathname}:`, body);
-      // Append to submissions log
       try {
         const entry = { date: new Date().toISOString(), path: pathname, data: body };
         fs.appendFileSync(path.join(__dirname, 'contact_submissions.jsonl'), JSON.stringify(entry) + '\n');
@@ -89,15 +93,27 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 1. Handle opengraph-image
-  if (pathname === '/opengraph-image' || pathname.startsWith('/opengraph-image')) {
+  // 1. Handle Vercel analytics / speed insights telemetry stubs (prevent 404s/console noise)
+  if (pathname.startsWith('/_vercel/')) {
+    if (pathname.endsWith('.js')) {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      res.end('// vercel analytics stub\n');
+      return;
+    }
+    res.writeHead(204, { 'Access-Control-Allow-Origin': '*' });
+    res.end();
+    return;
+  }
+
+  // 2. Handle opengraph-image
+  if (pathname.includes('/opengraph-image')) {
     const ogPath = path.join(PUBLIC_DIR, 'opengraph-image.png');
     if (fs.existsSync(ogPath)) {
       return sendFile(res, ogPath, 'image/png');
     }
   }
 
-  // 2. Handle Next.js image optimizer requests
+  // 3. Handle Next.js image optimizer requests
   if (pathname === '/_next/image') {
     const rawUrl = req.url;
     // Check in imageMap
@@ -119,22 +135,63 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // 2. Handle RSC requests (Next.js App Router client navigation)
-  const isRSC = req.headers['rsc'] === '1' || parsedUrl.query._rsc !== undefined;
+  // 4. Handle RSC requests (Next.js App Router client navigation & prefetching)
+  const isRSC = req.headers['rsc'] === '1' || parsedUrl.query._rsc !== undefined || pathname.endsWith('.rsc');
   if (isRSC) {
-    let rscRel = pathname === '/' ? 'index.rsc' : pathname.replace(/^\//, '') + '.rsc';
+    let rscPathname = pathname.endsWith('.rsc') ? pathname.slice(0, -4) : pathname;
+    if (rscPathname.length > 1 && rscPathname.endsWith('/')) {
+      rscPathname = rscPathname.slice(0, -1);
+    }
+    let rscRel = (rscPathname === '/' || rscPathname === '') ? 'index.rsc' : rscPathname.replace(/^\//, '') + '.rsc';
     let rscPath = path.join(PUBLIC_DIR, rscRel);
-    if (fs.existsSync(rscPath)) {
+
+    if (fs.existsSync(rscPath) && fs.statSync(rscPath).isFile()) {
       return sendFile(res, rscPath, 'text/x-component; charset=utf-8');
     }
+
+    // Dynamic extraction fallback from matching HTML
+    let candidateHtml = path.join(PUBLIC_DIR, (rscPathname === '/' ? 'index' : rscPathname.replace(/^\//, '')) + '.html');
+    if (!fs.existsSync(candidateHtml)) {
+      candidateHtml = path.join(PUBLIC_DIR, rscPathname.replace(/^\//, ''), 'index.html');
+    }
+    if (fs.existsSync(candidateHtml) && fs.statSync(candidateHtml).isFile()) {
+      try {
+        const htmlContent = fs.readFileSync(candidateHtml, 'utf8');
+        const pushes = htmlContent.match(/self\.__next_f\.push\(\[1,"(.*?)"\]\)/gs);
+        if (pushes) {
+          const stream = pushes.map(p => {
+            const m = p.match(/self\.__next_f\.push\(\[1,"(.*?)"\]\)/s);
+            return m ? JSON.parse('"' + m[1] + '"') : '';
+          }).join('');
+          res.writeHead(200, {
+            'Content-Type': 'text/x-component; charset=utf-8',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(stream);
+          return;
+        }
+      } catch (err) {
+        console.error('Error dynamically extracting RSC from HTML:', err);
+      }
+    }
+
+    // If still not found, return 404 as text/x-component so router catches without a fatal SyntaxError
+    res.writeHead(404, { 'Content-Type': 'text/x-component; charset=utf-8' });
+    res.end();
+    return;
   }
 
-  // Normalize path
-  if (pathname === '/') {
-    pathname = '/index.html';
+  // 5. Clean URLs & Static Files
+  let cleanPathname = pathname;
+  if (cleanPathname.length > 1 && cleanPathname.endsWith('/')) {
+    cleanPathname = cleanPathname.slice(0, -1);
+  }
+  if (cleanPathname === '/') {
+    cleanPathname = '/index.html';
   }
 
-  let localPath = path.join(PUBLIC_DIR, pathname.replace(/^\//, ''));
+  let localPath = path.join(PUBLIC_DIR, cleanPathname.replace(/^\//, ''));
 
   // If path exists and is a file
   if (fs.existsSync(localPath) && fs.statSync(localPath).isFile()) {
@@ -156,15 +213,15 @@ const server = http.createServer((req, res) => {
   }
 
   // If path has encoded or decoded [slug]
-  if (pathname.includes('[slug]')) {
-    const encPath = path.join(PUBLIC_DIR, pathname.replace('[slug]', '%5Bslug%5D').replace(/^\//, ''));
+  if (cleanPathname.includes('[slug]')) {
+    const encPath = path.join(PUBLIC_DIR, cleanPathname.replace('[slug]', '%5Bslug%5D').replace(/^\//, ''));
     if (fs.existsSync(encPath)) {
       return sendFile(res, encPath);
     }
   }
 
-  // Only fallback to index.html for page navigations (not for static assets or _next)
-  if (!pathname.startsWith('/_next/') && !path.extname(pathname)) {
+  // SPA fallback for HTML page navigations (not for static assets or _next)
+  if (!cleanPathname.startsWith('/_next/') && !path.extname(cleanPathname)) {
     const fallback = path.join(PUBLIC_DIR, 'index.html');
     if (fs.existsSync(fallback)) {
       return sendFile(res, fallback);
