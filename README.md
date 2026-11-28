@@ -41,10 +41,10 @@ python server.py
 - `/about` — Biography, philosophy, education, tech stack, and experience
 - `/work` — Project showcase with category filters (AI/ML, Web, Open Source)
 - `/contact` — Interactive contact form, direct email copy, socials, and resume download
-- `/work/credzen` — Case study: CredZen
-- `/work/mediq` — Case study: MediQ
-- `/work/rapid-crisis-response` — Case study: Rapid Crisis Response
-- `/work/ajinkya-jadhav-photography` — Case study: Ajinkya Jadhav Photography
+- `/work/mediscan` — Case study: MediScan (AI Diagnostic Imaging Platform)
+- `/work/outreach-os` — Case study: Outreach OS (Autonomous Outbound Engine)
+- `/work/quelvyn-ai` — Case study: Quelvyn AI (Multi-Agent System Framework)
+- `/work/cloudfile-manager` — Case study: CloudFile Manager (Distributed Cloud Storage)
 
 ---
 
