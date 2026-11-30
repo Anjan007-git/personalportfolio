@@ -1,5 +1,0 @@
-# Preserve exact LF line endings for Next.js static RSC Flight streams and HTML
-*.rsc text eol=lf
-*.html text eol=lf
-*.js text eol=lf
-*.json text eol=lf

@@ -1,7 +1,5 @@
 # Dependencies
 node_modules/
-.next/
-next-env.d.ts
 .pnp
 .pnp.js
 
@@ -28,9 +26,4 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
-
-# Quarantined original assets & temporary audit scratch files
-quarantine/
-scratch/
-
 
