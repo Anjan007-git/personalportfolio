@@ -27,8 +27,3 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Quarantined original assets & temporary audit scratch files
-quarantine/
-scratch/
-
-

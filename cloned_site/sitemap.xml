@@ -24,38 +24,64 @@
 <changefreq>monthly</changefreq>
 <priority>0.8</priority>
 </url>
-
-
-
-
-
-
-
-
-
-
-  <url>
-    <loc>https://anjanprajapati.vercel.app/work/mediscan</loc>
-    <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://anjanprajapati.vercel.app/work/outreach-os</loc>
-    <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://anjanprajapati.vercel.app/work/quelvyn-ai</loc>
-    <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://anjanprajapati.vercel.app/work/cloudfile-manager</loc>
-    <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/rapid-crisis-response</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/credzen</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/mediq</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/ignisia-26</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/ajinkya-jadhav-photography</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/fifa-2026-dashboard</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/sre-copilot</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/siri</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/blucarbon</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://anjanprajapati.vercel.app/work/awesome-dev-agents</loc>
+<lastmod>2026-11-28T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
 </urlset>
