@@ -50,7 +50,7 @@ function sendFile(res, filePath, contentType, cacheControl) {
     const ext = path.extname(filePath).toLowerCase();
     const mime = contentType || MIME_TYPES[ext] || 'application/octet-stream';
     const isMedia = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.ico'].includes(ext);
-    const cache = cacheControl || (ext === '.html' || isMedia ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable');
+    const cache = cacheControl || (ext === '.html' || ext === '.js' || isMedia ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable');
 
     res.writeHead(200, {
       'Content-Type': mime,
