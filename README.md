@@ -1,6 +1,6 @@
 # Anjan Prajapati — Personal Portfolio
 
-The personal portfolio of **Anjan Prajapati** — AI engineer and full-stack developer based in Mumbai, India.
+The personal portfolio of **Anjan Prajapati** — AI engineer, Cloud & DevOps Engineer based in Mumbai, India.
 
 Featuring:
 - Interactive macOS desktop simulation with draggables, windows, dock, and terminal
