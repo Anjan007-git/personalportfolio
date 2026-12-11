@@ -1,0 +1,30 @@
+:root {
+  --vermilion-orange: #ff4a1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.flipbook-texture-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image:
+    linear-gradient(to right, rgba(20, 34, 59, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 34, 59, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.flipbook-texture-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
