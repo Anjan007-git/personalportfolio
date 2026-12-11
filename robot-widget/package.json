@@ -1,0 +1,23 @@
+{
+  "name": "footer-robot-widget",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/footer-robot-controller.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../cloned_site/robot/footer-robot.js"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
