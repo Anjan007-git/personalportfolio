@@ -1,0 +1,119 @@
+/* Isolated styles for the Footer Companion Robot widget */
+#footer-robot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  border: none;
+}
+
+#footer-robot-layer .footer-robot-carrier {
+  position: absolute;
+  bottom: 2.75rem;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+#footer-robot-layer .footer-robot-hit {
+  position: relative;
+  pointer-events: auto;
+}
+
+/* Explicit utility styles for CompanionRobot (since Tailwind v4 tree-shook unused classes) */
+#footer-robot-layer [data-slot="companion-robot"] {
+  position: relative;
+  margin-left: auto;
+  margin-right: auto;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  border-radius: 1.5rem;
+  border: none;
+}
+
+#footer-robot-layer [data-slot="companion-robot"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+#footer-robot-layer [data-slot="companion-robot"][role="button"] {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#footer-robot-layer .footer-robot-bubble {
+  position: absolute;
+  bottom: calc(100% - 0.5rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(14, 14, 18, 0.9);
+  color: #f4f4f1;
+  border: 1px solid rgba(255, 138, 31, 0.38);
+  border-radius: 9999px;
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 4;
+}
+
+#footer-robot-layer .footer-robot-bubble[data-visible="true"] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#footer-robot-layer .footer-robot-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(14, 14, 18, 0.75);
+  color: #f4f4f1;
+  border: 1px solid rgba(255, 138, 31, 0.35);
+  font-size: 0.6875rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+@media (max-width: 1023px) {
+  #footer-robot-layer .footer-robot-carrier {
+    bottom: 2.85rem;
+  }
+}
+
+@media (max-width: 639px) {
+  #footer-robot-layer .footer-robot-carrier {
+    bottom: 3rem;
+  }
+
+  #footer-robot-layer .footer-robot-bubble {
+    max-width: 185px;
+    white-space: normal;
+    text-align: center;
+    border-radius: 0.875rem;
+    font-size: 0.6875rem;
+    padding: 0.35rem 0.6rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+  }
+
+  #footer-robot-layer .footer-robot-bubble[data-visible="true"] {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #footer-robot-layer .footer-robot-bubble {
+    transition: none;
+  }
+}
