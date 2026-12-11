@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "esbuild src/footer-robot-controller.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../cloned_site/robot/footer-robot.js"
+    "build": "esbuild src/footer-robot-controller.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../cloned_site/robot/footer-robot.js",
+    "build:gadget": "esbuild src/retro-pocket-gadget-mount.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../cloned_site/gadget/retro-pocket-gadget.js"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

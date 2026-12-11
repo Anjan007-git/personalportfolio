@@ -2,43 +2,98 @@ import React, { Component, useCallback, useEffect, useRef, useState } from 'reac
 import { createRoot, type Root } from 'react-dom/client'
 import CompanionRobot from '../components/ui/companion-robot'
 
-const MESSAGES = [
-  "Hey there! Welcome to Anjan's portfolio!",
-  'Having a look around? Nice!',
-  'Thanks for stopping by!',
-  'Want to build something together?',
-  "You've reached the contact section!"
-] as const
+const GREETING_MESSAGE = 'Hey there'
 
-interface ViewportConfig {
+interface MovementBounds {
+  hostLeft: number
   robotSize: number
+  robotHeight: number
   speed: number
   minX: number
   maxX: number
+  minY: number
+  maxY: number
+  defaultY: number
   roamEnabled: boolean
 }
 
-function getViewportConfig(containerWidth: number): ViewportConfig {
-  if (containerWidth >= 1024) {
-    // Comparable in presence to the 300px-wide macro keypad above the footer
-    const robotSize = 330
-    const pad = 24
-    const maxX = Math.max(pad, containerWidth - robotSize - pad)
-    return { robotSize, speed: 34, minX: pad, maxX, roamEnabled: maxX > pad + 24 }
+function measureFooterBounds(host: HTMLElement): MovementBounds {
+  const hostRect = host.getBoundingClientRect()
+  const width = hostRect.width || window.innerWidth
+  const height = hostRect.height || 700
+
+  // Proportional sizing referenced to the 15em macro keypad above Contact:
+  // Desktop ~300px, Tablet ~248px, Mobile ~200-214px (keypad is 210px on mobile)
+  let robotSize: number
+  let speed: number
+  let sidePad: number
+
+  if (width >= 1024) {
+    robotSize = 300
+    speed = 34
+    sidePad = 28
+  } else if (width >= 640) {
+    robotSize = 248
+    speed = 24
+    sidePad = 20
+  } else {
+    robotSize = Math.min(216, Math.max(196, Math.round(width * 0.55)))
+    speed = 16
+    sidePad = 12
   }
 
-  if (containerWidth >= 640) {
-    const robotSize = 240
-    const pad = 20
-    const maxX = Math.max(pad, containerWidth - robotSize - pad)
-    return { robotSize, speed: 24, minX: pad, maxX, roamEnabled: maxX > pad + 20 }
+  let robotHeight = Math.round(robotSize * 1.25)
+
+  // Measure actual footer navigation/local-time row and lower copyright/mark boundaries
+  const navRow = host.querySelector<HTMLElement>('nav[aria-label="Footer"]')?.parentElement
+  const bottomBar = host.querySelector<HTMLElement>('.order-4')
+  const footerMark = host.querySelector<HTMLElement>('.footer-mark')
+
+  const navBottom = navRow
+    ? navRow.getBoundingClientRect().bottom - hostRect.top
+    : Math.min(200, height * 0.28)
+
+  const bottomBarTop = bottomBar
+    ? bottomBar.getBoundingClientRect().top - hostRect.top
+    : height - 56
+
+  const markTop = footerMark
+    ? footerMark.getBoundingClientRect().top - hostRect.top
+    : bottomBarTop
+
+  // Empty middle band: starts cleanly below nav/local-time, ends above the bottom copyright bar
+  const safeTop = Math.max(16, Math.round(navBottom + 12))
+  const safeBottomEdge = Math.max(safeTop + 120, Math.round(bottomBarTop - 10))
+  const availableBandHeight = safeBottomEdge - safeTop
+
+  // Ensure the robot never exceeds the available empty vertical band
+  if (robotHeight > availableBandHeight) {
+    robotHeight = Math.max(140, availableBandHeight)
+    robotSize = Math.round(robotHeight * 0.8)
   }
 
-  // Mobile: proportional size, gentle travel across available width without overlapping edges
-  const robotSize = Math.min(168, Math.max(132, Math.round(containerWidth * 0.42)))
-  const pad = 12
-  const maxX = Math.max(pad, containerWidth - robotSize - pad)
-  return { robotSize, speed: 15, minX: pad, maxX, roamEnabled: maxX > pad + 16 }
+  const minX = sidePad
+  const maxX = Math.max(minX, Math.round(width - robotSize - sidePad))
+  const minY = safeTop
+  const maxY = Math.max(minY, Math.round(safeBottomEdge - robotHeight))
+
+  // Default resting Y: vertically centered in the open space between navRow and lower mark/bar
+  const visualLowerTop = Math.max(safeTop + robotHeight, Math.min(safeBottomEdge, markTop + 40))
+  const centeredY = Math.round((safeTop + visualLowerTop - robotHeight) / 2)
+  const defaultY = Math.min(maxY, Math.max(minY, centeredY))
+
+  return {
+    hostLeft: hostRect.left,
+    robotSize,
+    robotHeight,
+    speed,
+    minX,
+    maxX,
+    minY,
+    maxY,
+    defaultY,
+    roamEnabled: maxX > minX + 20
+  }
 }
 
 function hasWebGLSupport(): boolean {
@@ -75,51 +130,72 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
   )
   const [webglOk] = useState(hasWebGLSupport)
 
-  const [config, setConfig] = useState<ViewportConfig>(() =>
-    getViewportConfig(container.clientWidth || window.innerWidth)
-  )
-  const [x, setX] = useState<number>(() => {
-    const initial = getViewportConfig(container.clientWidth || window.innerWidth)
-    return Math.round((initial.minX + initial.maxX) * 0.65)
-  })
+  const [bounds, setBounds] = useState<MovementBounds>(() => measureFooterBounds(container))
   const [turn, setTurn] = useState<number>(-18)
   const [pinnedOpen, setPinnedOpen] = useState<boolean>(false)
   const [hovered, setHovered] = useState<boolean>(false)
-
-  const [bubbleText, setBubbleText] = useState<string>('')
+  const [dragging, setDragging] = useState<boolean>(false)
   const [bubbleVisible, setBubbleVisible] = useState<boolean>(false)
 
-  const lastMessageIdx = useRef<number>(-1)
-  const greetedRef = useRef<boolean>(false)
-  const bubbleTimerRef = useRef<number | null>(null)
-  const posRef = useRef<number>(x)
+  const carrierRef = useRef<HTMLDivElement>(null)
+  const boundsRef = useRef<MovementBounds>(bounds)
+  const posRef = useRef<{ x: number; y: number }>({
+    x: Math.round((bounds.minX + bounds.maxX) * 0.62),
+    y: bounds.defaultY
+  })
   const dirRef = useRef<1 | -1>(-1)
-  const turnRef = useRef<number>(-18)
+  const discreteTurnRef = useRef<number>(-18)
   const pauseUntilRef = useRef<number>(0)
   const nextPauseAtRef = useRef<number>(performance.now() + 8500)
   const pointerClientXRef = useRef<number | null>(null)
   const pointerActiveRef = useRef<boolean>(false)
 
-  const showMessage = useCallback((forcedIndex?: number) => {
+  const greetedRef = useRef<boolean>(false)
+  const bubbleTimerRef = useRef<number | null>(null)
+
+  // Dragging state stored in refs to avoid any per-frame React re-renders
+  const dragRef = useRef<{
+    active: boolean
+    pointerId: number | null
+    startClientX: number
+    startClientY: number
+    startPosX: number
+    startPosY: number
+    moved: boolean
+    suppressNextClick: boolean
+  }>({
+    active: false,
+    pointerId: null,
+    startClientX: 0,
+    startClientY: 0,
+    startPosX: 0,
+    startPosY: 0,
+    moved: false,
+    suppressNextClick: false
+  })
+
+  const applyTransform = useCallback((x: number, y: number) => {
+    if (carrierRef.current) {
+      carrierRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+    }
+  }, [])
+
+  const setDiscreteTurn = useCallback((nextTurn: number) => {
+    if (discreteTurnRef.current !== nextTurn) {
+      discreteTurnRef.current = nextTurn
+      setTurn(nextTurn)
+    }
+  }, [])
+
+  const showGreeting = useCallback(() => {
     if (bubbleTimerRef.current !== null) {
       window.clearTimeout(bubbleTimerRef.current)
     }
-
-    let idx = forcedIndex
-    if (idx === undefined) {
-      do {
-        idx = Math.floor(Math.random() * MESSAGES.length)
-      } while (idx === lastMessageIdx.current && MESSAGES.length > 1)
-    }
-
-    lastMessageIdx.current = idx
-    setBubbleText(MESSAGES[idx])
     setBubbleVisible(true)
-
     bubbleTimerRef.current = window.setTimeout(() => {
       setBubbleVisible(false)
       bubbleTimerRef.current = null
-    }, 4200)
+    }, 3800)
   }, [])
 
   // Track reduced-motion preference
@@ -190,40 +266,49 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
   useEffect(() => {
     if (!inView || greetedRef.current) return
     greetedRef.current = true
-    const timer = window.setTimeout(() => showMessage(0), 850)
+    const timer = window.setTimeout(showGreeting, 850)
     return () => window.clearTimeout(timer)
-  }, [inView, showMessage])
+  }, [inView, showGreeting])
 
-  // Occasional ambient message while visible
-  useEffect(() => {
-    if (!inView || reducedMotion) return
-    const interval = window.setInterval(() => {
-      if (!bubbleVisible && !pinnedOpen && !hovered) {
-        showMessage()
-      }
-    }, 22000)
-    return () => window.clearInterval(interval)
-  }, [inView, reducedMotion, bubbleVisible, pinnedOpen, hovered, showMessage])
-
-  // Measure actual footer dimensions for responsive bounds
+  // Recalculate movement boundaries dynamically on footer resize / orientation change
   useEffect(() => {
     const updateBounds = () => {
-      const next = getViewportConfig(container.clientWidth || window.innerWidth)
-      setConfig(next)
-      const clamped = Math.min(next.maxX, Math.max(next.minX, posRef.current))
-      posRef.current = clamped
-      setX(clamped)
+      const next = measureFooterBounds(container)
+      const prev = boundsRef.current
+      boundsRef.current = next
+      setBounds(next)
+
+      const clampedX = Math.min(next.maxX, Math.max(next.minX, posRef.current.x))
+      // Keep user's relative vertical placement if dragged, or recenter if bounds shifted significantly
+      const clampedY =
+        Math.abs(prev.defaultY - posRef.current.y) < 4
+          ? next.defaultY
+          : Math.min(next.maxY, Math.max(next.minY, posRef.current.y))
+
+      posRef.current = { x: clampedX, y: clampedY }
+      applyTransform(clampedX, clampedY)
     }
 
     updateBounds()
     const ro = new ResizeObserver(updateBounds)
     ro.observe(container)
-    return () => ro.disconnect()
-  }, [container])
+    window.addEventListener('orientationchange', updateBounds, { passive: true })
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('orientationchange', updateBounds)
+    }
+  }, [container, applyTransform])
 
-  // Single coordinated movement loop: autonomous footer roaming + gentle cursor bias + hover/open pause
+  // Apply initial transform once activated and carrierRef mounts
   useEffect(() => {
-    if (!activated || !inView || !tabVisible || reducedMotion || !config.roamEnabled) {
+    if (activated) {
+      applyTransform(posRef.current.x, posRef.current.y)
+    }
+  }, [activated, applyTransform])
+
+  // Single coordinated, zero-re-render movement loop (delta-time based)
+  useEffect(() => {
+    if (!activated || !inView || !tabVisible || reducedMotion || !bounds.roamEnabled || dragging) {
       return
     }
 
@@ -234,58 +319,46 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
       const dt = Math.min((now - lastTime) / 1000, 0.05)
       lastTime = now
 
-      let targetTurn = turnRef.current
+      const b = boundsRef.current
 
       if (hovered || pinnedOpen) {
-        // Face forward cleanly while the visitor inspects the open visor
-        targetTurn = 0
+        setDiscreteTurn(0)
       } else if (now < pauseUntilRef.current) {
-        targetTurn = 0
+        setDiscreteTurn(0)
       } else if (now >= nextPauseAtRef.current) {
-        pauseUntilRef.current = now + 2400 + Math.random() * 1800
+        pauseUntilRef.current = now + 2400 + Math.random() * 1600
         nextPauseAtRef.current = pauseUntilRef.current + 8000 + Math.random() * 4500
-        targetTurn = 0
+        setDiscreteTurn(0)
       } else {
-        // Subtle cursor bias when pointer is active and far enough from robot center
         let effectiveDir: 1 | -1 = dirRef.current
         let speedScale = 1
 
         if (pointerActiveRef.current && pointerClientXRef.current !== null) {
-          const rect = container.getBoundingClientRect()
-          const targetCenter = pointerClientXRef.current - rect.left - config.robotSize / 2
-          const diff = targetCenter - posRef.current
-          if (Math.abs(diff) > 48) {
+          const targetX = pointerClientXRef.current - b.hostLeft - b.robotSize / 2
+          const diff = targetX - posRef.current.x
+          if (Math.abs(diff) > 56) {
             effectiveDir = diff > 0 ? 1 : -1
             dirRef.current = effectiveDir
-            speedScale = Math.min(1.15, 0.65 + Math.abs(diff) / 400)
+            speedScale = Math.min(1.15, 0.65 + Math.abs(diff) / 420)
           } else {
-            // Near cursor: slow down gently and face visitor
-            speedScale = 0.25
+            speedScale = 0.22
           }
         }
 
-        let nextX = posRef.current + effectiveDir * config.speed * speedScale * dt
-        if (nextX >= config.maxX) {
-          nextX = config.maxX
+        let nextX = posRef.current.x + effectiveDir * b.speed * speedScale * dt
+        if (nextX >= b.maxX) {
+          nextX = b.maxX
           dirRef.current = -1
-          pauseUntilRef.current = now + 1100
-        } else if (nextX <= config.minX) {
-          nextX = config.minX
+          pauseUntilRef.current = now + 1000
+        } else if (nextX <= b.minX) {
+          nextX = b.minX
           dirRef.current = 1
-          pauseUntilRef.current = now + 1100
+          pauseUntilRef.current = now + 1000
         }
 
-        posRef.current = nextX
-        setX(nextX)
-        targetTurn = speedScale < 0.4 ? 0 : effectiveDir > 0 ? 18 : -18
-      }
-
-      // Smoothly interpolate body turn angle so boundary reversals never snap
-      const alpha = 1 - Math.exp(-dt * 4.5)
-      const nextTurn = turnRef.current + (targetTurn - turnRef.current) * alpha
-      if (Math.abs(nextTurn - turnRef.current) > 0.05) {
-        turnRef.current = nextTurn
-        setTurn(Math.round(nextTurn * 10) / 10)
+        posRef.current.x = nextX
+        applyTransform(nextX, posRef.current.y)
+        setDiscreteTurn(speedScale < 0.35 ? 0 : effectiveDir > 0 ? 18 : -18)
       }
 
       rafId = window.requestAnimationFrame(tick)
@@ -293,25 +366,123 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
 
     rafId = window.requestAnimationFrame(tick)
     return () => window.cancelAnimationFrame(rafId)
-  }, [activated, inView, tabVisible, reducedMotion, config, hovered, pinnedOpen, container])
+  }, [activated, inView, tabVisible, reducedMotion, bounds.roamEnabled, dragging, hovered, pinnedOpen, container, applyTransform, setDiscreteTurn])
 
-  // Cleanup bubble timer on unmount
+  // Cleanup bubble timer & window blur drag safety
   useEffect(() => {
+    const cancelDrag = () => {
+      if (dragRafRef.current) {
+        window.cancelAnimationFrame(dragRafRef.current)
+        dragRafRef.current = 0
+      }
+      if (!dragRef.current.active) return
+      dragRef.current.active = false
+      dragRef.current.pointerId = null
+      setDragging(false)
+    }
+    window.addEventListener('blur', cancelDrag)
     return () => {
+      window.removeEventListener('blur', cancelDrag)
+      if (dragRafRef.current) {
+        window.cancelAnimationFrame(dragRafRef.current)
+        dragRafRef.current = 0
+      }
       if (bubbleTimerRef.current !== null) {
         window.clearTimeout(bubbleTimerRef.current)
       }
     }
   }, [])
 
-  const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      setPinnedOpen(nextOpen)
-      if (nextOpen) {
-        showMessage()
+  // Unified Pointer Events dragging (mouse, touch, pen)
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    const d = dragRef.current
+    d.active = true
+    d.pointerId = e.pointerId
+    d.startClientX = e.clientX
+    d.startClientY = e.clientY
+    d.startPosX = posRef.current.x
+    d.startPosY = posRef.current.y
+    d.moved = false
+    d.suppressNextClick = false
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+    setDragging(true)
+    setDiscreteTurn(0)
+  }, [setDiscreteTurn])
+
+  const dragRafRef = useRef<number>(0)
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current
+      if (!d.active || d.pointerId !== e.pointerId) return
+      const dx = e.clientX - d.startClientX
+      const dy = e.clientY - d.startClientY
+
+      if (!d.moved && Math.hypot(dx, dy) >= 6) {
+        d.moved = true
+        d.suppressNextClick = true
+      }
+
+      if (d.moved) {
+        const b = boundsRef.current
+        const nextX = Math.min(b.maxX, Math.max(b.minX, d.startPosX + dx))
+        const nextY = Math.min(b.maxY, Math.max(b.minY, d.startPosY + dy))
+        posRef.current = { x: nextX, y: nextY }
+        if (!dragRafRef.current) {
+          dragRafRef.current = window.requestAnimationFrame(() => {
+            dragRafRef.current = 0
+            applyTransform(posRef.current.x, posRef.current.y)
+          })
+        }
       }
     },
-    [showMessage]
+    [applyTransform]
+  )
+
+  const endDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current
+    if (!d.active || d.pointerId !== e.pointerId) return
+    d.active = false
+    d.pointerId = null
+    if (dragRafRef.current) {
+      window.cancelAnimationFrame(dragRafRef.current)
+      dragRafRef.current = 0
+      applyTransform(posRef.current.x, posRef.current.y)
+    }
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+    } catch {
+      // Ignore release errors
+    }
+    setDragging(false)
+    // Pause briefly at the dropped position before resuming autonomous roaming
+    pauseUntilRef.current = performance.now() + 900
+  }, [])
+
+  const handleRobotClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragRef.current.suppressNextClick) {
+      dragRef.current.suppressNextClick = false
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  }, [])
+
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      if (dragRef.current.suppressNextClick) return
+      setPinnedOpen(nextOpen)
+      if (nextOpen) {
+        showGreeting()
+      }
+    },
+    [showGreeting]
   )
 
   const handlePointerEnter = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
@@ -328,10 +499,12 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
 
   return (
     <div
+      ref={carrierRef}
       className="footer-robot-carrier"
       style={{
-        width: `${config.robotSize}px`,
-        transform: `translate3d(${Math.round(x)}px, 0, 0)`
+        top: 0,
+        left: 0,
+        width: `${bounds.robotSize}px`
       }}
     >
       <div
@@ -340,25 +513,31 @@ function FooterRobotApp({ container }: { container: HTMLElement }) {
         role="status"
         aria-live="polite"
       >
-        {bubbleText}
+        {GREETING_MESSAGE}
       </div>
 
       <div
         className="footer-robot-hit"
+        data-dragging={dragging ? 'true' : 'false'}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
         {webglOk ? (
           <WidgetErrorBoundary>
             <CompanionRobot
               screenTitle="ANJAN'S ROBOT"
               screenTagline="PORTFOLIO COMPANION"
-              size={config.robotSize}
+              size={bounds.robotSize}
               turn={turn}
               openOn="hover"
               defaultOpen={false}
+              onClick={handleRobotClick}
               onOpenChange={handleOpenChange}
-              followPointer={!reducedMotion}
+              followPointer={!reducedMotion && !dragging}
               headFollow={24}
               waveEvery={9}
               blinkEvery={5.2}
@@ -404,7 +583,7 @@ function ensureRobotStylesheet() {
   if (document.querySelector('link[data-robot-css="1"]')) return
   const link = document.createElement('link')
   link.rel = 'stylesheet'
-  link.href = '/robot/footer-robot.css'
+  link.href = '/robot/footer-robot.css?v=5'
   link.setAttribute('data-robot-css', '1')
   document.head.appendChild(link)
 }
@@ -455,22 +634,38 @@ function scheduleMount() {
   }
 }
 
+function isNextHydrated(): boolean {
+  const timeEl = document.querySelector<HTMLElement>('footer#contact span.tabular-nums')
+  if (timeEl && timeEl.textContent && timeEl.textContent.trim().length > 1) {
+    return true
+  }
+  return false
+}
+
 function initAfterHydration() {
-  // Wait an extra frame + idle tick after window.load so async Next.js hydration chunks finish first
-  window.requestAnimationFrame(() => {
-    globalThis.setTimeout(() => {
-      scheduleMount()
-      if (!navObserver && document.body) {
-        navObserver = new MutationObserver(() => {
-          const currentFooter = document.querySelector<HTMLElement>('footer#contact')
-          if (!currentFooter || !activeMount || activeMount.footer !== currentFooter || !activeMount.layer.isConnected) {
-            scheduleMount()
-          }
-        })
-        navObserver.observe(document.body, { childList: true, subtree: true })
-      }
-    }, 250)
-  })
+  const startTime = performance.now()
+  const startObserver = () => {
+    scheduleMount()
+    if (!navObserver && document.body) {
+      navObserver = new MutationObserver(() => {
+        const currentFooter = document.querySelector<HTMLElement>('footer#contact')
+        if (!currentFooter || !activeMount || activeMount.footer !== currentFooter || !activeMount.layer.isConnected) {
+          scheduleMount()
+        }
+      })
+      navObserver.observe(document.body, { childList: true, subtree: true })
+    }
+  }
+
+  const waitForHydration = () => {
+    if (isNextHydrated() || performance.now() - startTime >= 1500) {
+      window.requestAnimationFrame(startObserver)
+      return
+    }
+    globalThis.setTimeout(waitForHydration, 100)
+  }
+
+  globalThis.setTimeout(waitForHydration, 200)
 }
 
 if (document.readyState === 'complete') {
