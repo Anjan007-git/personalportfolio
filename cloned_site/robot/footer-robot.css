@@ -6,11 +6,12 @@
   pointer-events: none;
   overflow: hidden;
   border: none;
+  contain: layout style;
 }
 
 #footer-robot-layer .footer-robot-carrier {
   position: absolute;
-  bottom: 2.75rem;
+  top: 0;
   left: 0;
   pointer-events: none;
   will-change: transform;
@@ -19,6 +20,14 @@
 #footer-robot-layer .footer-robot-hit {
   position: relative;
   pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#footer-robot-layer .footer-robot-hit[data-dragging="true"] {
+  cursor: grabbing;
 }
 
 /* Explicit utility styles for CompanionRobot (since Tailwind v4 tree-shook unused classes) */
@@ -37,8 +46,8 @@
 }
 
 #footer-robot-layer [data-slot="companion-robot"][role="button"] {
-  cursor: pointer;
-  touch-action: manipulation;
+  cursor: inherit;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -54,7 +63,7 @@
   color: #f4f4f1;
   border: 1px solid rgba(255, 138, 31, 0.38);
   border-radius: 9999px;
-  padding: 0.45rem 0.85rem;
+  padding: 0.42rem 0.85rem;
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -85,30 +94,10 @@
   font-family: var(--font-mono, ui-monospace, monospace);
 }
 
-@media (max-width: 1023px) {
-  #footer-robot-layer .footer-robot-carrier {
-    bottom: 2.85rem;
-  }
-}
-
 @media (max-width: 639px) {
-  #footer-robot-layer .footer-robot-carrier {
-    bottom: 3rem;
-  }
-
   #footer-robot-layer .footer-robot-bubble {
-    max-width: 185px;
-    white-space: normal;
-    text-align: center;
-    border-radius: 0.875rem;
-    font-size: 0.6875rem;
-    padding: 0.35rem 0.6rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(6px);
-  }
-
-  #footer-robot-layer .footer-robot-bubble[data-visible="true"] {
-    transform: translateX(-50%) translateY(0);
+    font-size: 0.75rem;
+    padding: 0.35rem 0.7rem;
   }
 }
 
