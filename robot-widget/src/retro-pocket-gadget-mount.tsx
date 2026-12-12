@@ -33,45 +33,12 @@ const GADGET_CSS = `
 #retro-pocket-gadget-mount .retro-pocket-gadget-stage .pager-3d-viewport {
   pointer-events: auto;
 }
-#retro-pocket-gadget-mount .unplug-cable-btn {
+/* Constrain the 3D viewport to the footer mount so the renderer size (and
+   thus the camera frustum / cable-bottom anchor) exactly match the footer
+   bounds — "camera bottom == footer bottom". */
+#retro-pocket-gadget-mount .retro-pocket-gadget-stage .pager-3d-viewport {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 28px;
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 20px;
-  border-radius: 9999px;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: -0.011em;
-  color: #f4f4f6;
-  background: rgba(24, 24, 28, 0.42);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.45), 0 1px 0 0 rgba(255, 255, 255, 0.14) inset;
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-#retro-pocket-gadget-mount .unplug-cable-btn:hover {
-  background: rgba(24, 24, 28, 0.62);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-#retro-pocket-gadget-mount .unplug-cable-btn:active {
-  transform: translateX(-50%) scale(0.97);
-}
-#retro-pocket-gadget-mount .unplug-cable-btn .plug-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff5a1f;
-  box-shadow: 0 0 8px rgba(255, 90, 31, 0.8);
+  inset: 0;
 }
 @media (max-width: 1023px) {
   #retro-pocket-gadget-mount .retro-pocket-gadget-stage {
@@ -91,6 +58,23 @@ const GADGET_CSS = `
 @media (prefers-reduced-motion: reduce) {
   #retro-pocket-gadget-mount .retro-pocket-gadget-stage {
     height: 100%;
+  }
+}
+
+/* Compact the footer: collapse the empty vertical void between the nav (top)
+   and the "Anjan©" wordmark / copyright (bottom). min-height is a floor, so
+   this only removes unused whitespace — it never crops footer content. */
+footer#contact .wrap {
+  min-height: clamp(22rem, 36vw, 30rem) !important;
+}
+@media (max-width: 1023px) {
+  footer#contact .wrap {
+    min-height: 30rem !important;
+  }
+}
+@media (max-width: 767px) {
+  footer#contact .wrap {
+    min-height: 26rem !important;
   }
 }
 `
@@ -125,7 +109,7 @@ function RetroGadgetStage() {
   const reducedMotionRef = useRef(false)
 
   const [screenPhase, setScreenPhase] = useState<ScreenPhase>('blank')
-  const [cablePhase, setCablePhase] = useState<CableAnimPhase>('hidden')
+  const [cablePhase, setCablePhase] = useState<CableAnimPhase>('seated')
   const [reducedMotion, setReducedMotion] = useState(false)
   const [inViewport, setInViewport] = useState(false)
 
@@ -150,12 +134,6 @@ function RetroGadgetStage() {
     timersRef.current.push(id)
     return id
   }, [])
-
-  const startFloatingStandby = useCallback(() => {
-    clearAllTimers()
-    setScreenPhase('blank')
-    setCablePhase('hidden')
-  }, [clearAllTimers])
 
   const runConnectAndBootSequence = useCallback(() => {
     clearAllTimers()
@@ -272,7 +250,7 @@ function RetroGadgetStage() {
           setInViewport(entry.isIntersecting)
           if (entry.isIntersecting && !hasEnteredRef.current) {
             hasEnteredRef.current = true
-            startFloatingStandby()
+            runConnectAndBootSequence()
           }
         }
       },
@@ -283,7 +261,7 @@ function RetroGadgetStage() {
       io.disconnect()
       clearAllTimers()
     }
-  }, [clearAllTimers, startFloatingStandby])
+  }, [clearAllTimers, runConnectAndBootSequence])
 
   return (
     <div
@@ -298,27 +276,6 @@ function RetroGadgetStage() {
         inViewport={inViewport}
         onHardwareAction={handleHardwareAction}
       />
-      <button
-        type="button"
-        className="unplug-cable-btn"
-        onClick={handleToggleCable}
-        aria-label={
-          cablePhase === 'seated'
-            ? 'Unplug cable'
-            : cablePhase === 'hidden' || cablePhase === 'detaching'
-              ? 'Plug in cable'
-              : 'Connecting…'
-        }
-      >
-        <span className="plug-dot" />
-        <span>
-          {cablePhase === 'seated'
-            ? 'Unplug cable'
-            : cablePhase === 'hidden' || cablePhase === 'detaching'
-              ? 'Plug in'
-              : 'Connecting…'}
-        </span>
-      </button>
     </div>
   )
 }

@@ -462,7 +462,7 @@ export function Pager3DCanvas({
     scene.environment = envTex;
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
-    camera.position.set(0, -0.62, 12.4);
+    camera.position.set(0, -0.62, 15.74);
 
     const hemi = new THREE.HemisphereLight(0xfff5ec, 0x6b1e08, 0.85);
     scene.add(hemi);
@@ -1001,11 +1001,60 @@ export function Pager3DCanvas({
     scene.add(cable.mesh);
 
     // Resize handling
+    let yAnchor = 0.15;
+    let xAnchor = 0;
+    // Cable mesh lives at this world Z. Declared BEFORE handleResize because the
+    // resize handler reads it; if it were declared later it would sit in the
+    // TDZ at first resize() call and throw "Cannot access ... before
+    // initialization", which the error boundary turns into a blank mount.
+    const CABLE_Z = -0.25;
+    // World-space Y of the footer's actual bottom edge, derived from the camera
+    // on every resize. This is the true footer-relative cable termination point
+    // (the canvas fills the footer, so the viewport bottom == footer bottom).
+    let cableBottomWorldY = -5.25;
     const handleResize = () => {
       const w = container.clientWidth || 600;
       const h = container.clientHeight || 520;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+
+      // Responsive zoom: keep the gadget compact on desktop (~35% body height)
+      // and scale it down further on narrow viewports so it never clips/wraps.
+      const asp = w / h;
+      const fit = Math.max(1, 1.7 / asp);
+      // ~20% larger than the previous compact desktop size (15.74 -> 13.12);
+      // the anchor + cable endpoint below recompute from zoomZ, so the gadget
+      // stays at the same screen position and the cable still reaches the
+      // footer's bottom edge.
+      const zoomZ = 13.12 * Math.min(fit, 2.0);
+      camera.position.z = zoomZ;
+
+      const halfHeight = Math.tan(THREE.MathUtils.degToRad(32) / 2) * zoomZ;
+      const halfWidth = halfHeight * asp;
+
+      // Bottom-anchor the assembly, reserving the lower region for the
+      // USB-C connector + cable.
+      yAnchor = -camera.position.y - 0.4 * halfHeight + 0.7;
+
+      // Horizontal anchor: sit the gadget in the footer's free middle strip —
+      // clear of the "Anjan©" wordmark (left column) and the wheeled robot
+      // (right side), with a slight bias toward center-right on desktop.
+      if (w >= 1024) {
+        xAnchor = 0.08 * halfWidth;
+      } else if (w >= 768) {
+        xAnchor = 0.05 * halfWidth;
+      } else {
+        xAnchor = 0;
+      }
+
+      // Compute the world Y of the footer's bottom boundary at the cable's
+      // ACTUAL depth. The camera looks down -Z from z=zoomZ, so a point at
+      // world z = CABLE_Z sits (zoomZ - CABLE_Z) away. halfHeight alone is the
+      // half-height at z=0; at the cable's deeper plane the visible half-height
+      // is larger, so the bottom edge is lower by tan(fov/2) * (0 - CABLE_Z).
+      cableBottomWorldY =
+        camera.position.y - Math.tan(THREE.MathUtils.degToRad(32) / 2) * (zoomZ - CABLE_Z);
+
       camera.updateProjectionMatrix();
     };
     handleResize();
@@ -1293,7 +1342,7 @@ export function Pager3DCanvas({
         currYaw += (targetYaw - currYaw) * 0.14;
         currPitch += (targetPitch - currPitch) * 0.14;
 
-        root.position.set(0, floatY + 0.15, 0);
+        root.position.set(xAnchor, floatY + yAnchor, 0);
         root.rotation.set(currPitch, currYaw, baseHeroRoll + floatZRoll);
 
         // 3D USB-C Plug insertion & alignment kinematics
@@ -1352,7 +1401,11 @@ export function Pager3DCanvas({
           bootAnchor.getWorldPosition(bootWorldPos);
           plugGroup.getWorldQuaternion(plugQuatWorld);
           cableDirWorld.set(0, -1, 0).applyQuaternion(plugQuatWorld).normalize();
-          endCablePos.set(0, -12.5, -0.25);
+          // Terminate the cable flush with the footer's actual bottom edge, tracking
+          // every resize/footer-height change. Keep it vertical under the connector by
+          // matching the boot's world X, and overshoot slightly past the footer bottom
+          // so it visibly emerges from inside the bottom edge (never floating mid-air).
+          endCablePos.set(bootWorldPos.x, cableBottomWorldY - 0.15, CABLE_Z);
           cable.update(bootWorldPos, cableDirWorld, endCablePos);
         }
 
