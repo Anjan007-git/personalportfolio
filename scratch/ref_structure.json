@@ -1,0 +1,198 @@
+{
+  "title": "Tanish Bhavsar — AI engineer",
+  "bodyBg": "rgb(10, 10, 10)",
+  "bodyColor": "rgb(255, 255, 255)",
+  "bodyFont": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+  "sections": [
+    {
+      "index": 0,
+      "tag": "SECTION",
+      "id": "hero",
+      "className": "hero-section tone-ink relative isolate z-50 min-h-[100svh] min-[900px]:min-h-[max(34rem,min(100svh,58vw))]",
+      "dataTone": "ink",
+      "bg": "rgb(10, 10, 10)",
+      "color": "rgb(255, 255, 255)",
+      "headings": []
+    },
+    {
+      "index": 1,
+      "tag": "SECTION",
+      "id": "statement",
+      "className": "statement tone-ink relative",
+      "dataTone": "ink",
+      "bg": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "headings": []
+    },
+    {
+      "index": 2,
+      "tag": "SECTION",
+      "id": "desktop",
+      "className": "desktop-sec tone-ink relative overflow-clip",
+      "dataTone": "ink",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "Models. Web. Hardware. One engineer.",
+          "fontSize": "80px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "tag": "SECTION",
+      "id": "toolkit",
+      "className": "tone-paper relative overflow-hidden pt-[clamp(6rem,14vw,13rem)] pb-[clamp(3rem,6vw,5rem)]",
+      "dataTone": "paper",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(10, 10, 10)",
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "My key skills",
+          "fontSize": "80.64px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        {
+          "tag": "H2",
+          "text": "ready to build.",
+          "fontSize": "80.64px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "tag": "SECTION",
+      "id": "work",
+      "className": "deck tone-paper relative",
+      "dataTone": "paper",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(10, 10, 10)",
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "Selected work(04)",
+          "fontSize": "72px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "tag": "SECTION",
+      "id": "craft",
+      "className": "craft tone-paper relative",
+      "dataTone": "paper",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(10, 10, 10)",
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "I use AI, but I don't ship slop.",
+          "fontSize": "103.5px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "tag": "SECTION",
+      "id": "contact-section",
+      "className": "contact-stage tone-paper",
+      "dataTone": "paper",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(10, 10, 10)",
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "Contact",
+          "fontSize": "18px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        {
+          "tag": "H2",
+          "text": "Email",
+          "fontSize": "12px",
+          "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", Menlo, monospace"
+        },
+        {
+          "tag": "H2",
+          "text": "Elsewhere",
+          "fontSize": "12px",
+          "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", Menlo, monospace"
+        },
+        {
+          "tag": "H2",
+          "text": "Based in",
+          "fontSize": "12px",
+          "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", Menlo, monospace"
+        },
+        {
+          "tag": "H2",
+          "text": "Send me a note",
+          "fontSize": "22px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "tag": "FOOTER",
+      "id": "contact",
+      "className": "tone-paper relative overflow-hidden",
+      "dataTone": "paper",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(10, 10, 10)",
+      "headings": [
+        {
+          "tag": "H3",
+          "text": "Local time",
+          "fontSize": "13px",
+          "fontFamily": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+        }
+      ]
+    }
+  ],
+  "navLinks": [
+    {
+      "text": "Mail",
+      "href": "mailto:tanishbhavsar2007@gmail.com"
+    },
+    {
+      "text": "GitHub",
+      "href": "https://github.com/Tanish-Dev"
+    },
+    {
+      "text": "LinkedIn",
+      "href": "https://www.linkedin.com/in/tanish-bhavsar-a96354286"
+    },
+    {
+      "text": "X",
+      "href": "https://x.com/tanish_bhavsar"
+    },
+    {
+      "text": "LeetCode",
+      "href": "https://leetcode.com/u/Tanish_dev"
+    },
+    {
+      "text": "Home",
+      "href": "/"
+    },
+    {
+      "text": "Work",
+      "href": "/work"
+    },
+    {
+      "text": "About",
+      "href": "/about"
+    },
+    {
+      "text": "Contact",
+      "href": "/contact"
+    }
+  ]
+}
