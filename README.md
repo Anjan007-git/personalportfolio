@@ -3,7 +3,7 @@
 The personal portfolio of **Anjan Prajapati** — AI engineer, Cloud & DevOps Engineer based in Mumbai, India.
 
 Featuring:
-- Interactive macOS desktop simulation with draggables, windows, dock, and terminal
+- Interactive MACOS desktop simulation with draggables, windows, dock, and terminal
 - Responsive layouts with customized typography,and animations
 - Next.js dynamic chunk loading, RSC payload streaming, and Next.js Image Optimization
 - Working contact form submission with server action processing
