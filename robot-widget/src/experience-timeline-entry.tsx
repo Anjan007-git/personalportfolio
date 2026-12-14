@@ -280,7 +280,7 @@ const CSS = `
 .ett-desc { margin-top: 1rem; max-width: 58ch; color: var(--ett-muted); line-height: 1.6; font-size: 0.9375rem; }
 .ett-focuses { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .ett-focus { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; color: var(--ett-ink); }
-.ett-focus .ett-fdot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--color-ember, #e8363c); align-self: center; }
+.ett-focus .ett-fdot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--color-ember, #e8363c); align-self: flex-start; margin-top: 0.28em; }
 .ett-focus .ett-fdates { margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; color: var(--ett-muted); }
 .ett-expand { margin-top: 0.75rem; }
 .ett-seemore {
@@ -553,69 +553,108 @@ function ensureStyles() {
   document.head.appendChild(style)
 }
 
-function removeOldExperienceCard(): boolean {
-  // Locate the Background grid's Experience card by its heading text only.
-  // Education and Portrait are sibling articles and are deliberately left alone.
-  try {
-    const bg = document.querySelector<HTMLElement>('section#experience')
-    if (!bg) return false
-    const articles = Array.from(bg.querySelectorAll<HTMLElement>('article'))
-    const expCard = articles.find((a) => {
+// --- Hydration-aware, idempotent bootstrap ------------------------------
+// The previous `window.load + 350ms` heuristic failed in two ways:
+//   1. `window.load` does not re-fire on client-side (SPA) navigation, so the
+//      timeline could be skipped entirely when coming from the homepage.
+//   2. On cold loads the fixed timer could fire before React finished hydrating,
+//      so removing the server-rendered card mid-hydration produced error #418
+//      and the timeline never appeared (the "missing until refresh" bug).
+//
+// Replacement:
+//   * A debounced MutationObserver on <body> watches for `section#experience`
+//     appearing. This covers direct loads, refresh, AND SPA navigation without
+//     ever relying on `window.load`.
+//   * The React root is always mounted into our OWN host <div> (never React-owned
+//     DOM), so hydration is never disrupted by mounting.
+//   * The stale server-rendered fallback is only hidden via `display:none`
+//     (a styling-only change, safe at any hydration stage). It is never
+//     physically removed: removing React-owned DOM is the only step that could
+//     trigger hydration error #418, so we deliberately keep the fallback in
+//     the DOM (hidden) for the lifetime of the document.
+//   * `ettInstalled` guarantees exactly ONE timeline per document. It is set
+//     the first time the section is seen and never reset, matching this
+//     deployment (a static export that loads one page per document), so
+//     `createRoot(host)` is never called twice on the same container.
+const ETT_HOST_ID = 'experience-timeline-host'
+let ettInstalled = false
+let ettWatcher: MutationObserver | null = null
+let ettDebounce: number | null = null
+
+function findBg(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('section#experience')
+}
+
+function findFallbackCard(): HTMLElement | null {
+  const bg = findBg()
+  if (!bg) return null
+  return (
+    Array.from(bg.querySelectorAll<HTMLElement>('article')).find((a) => {
       const h3 = a.querySelector('h3')
       return !!h3 && h3.textContent?.trim() === 'Experience'
-    })
-    if (expCard) {
-      expCard.remove()
-      return true
-    }
-  } catch {
-    /* noop — never fail the page */
-  }
-  return false
+    }) ?? null
+  )
 }
 
-function insertTimeline() {
-  const bg = document.querySelector<HTMLElement>('section#experience')
-  if (!bg) return
-  const host = document.createElement('div')
-  const story = document.querySelector<HTMLElement>('section#story')
-  if (story && story.parentNode) {
-    story.parentNode.insertBefore(host, story)
-  } else if (bg.parentNode) {
-    bg.parentNode.insertBefore(host, bg.nextSibling)
+function createHost(): HTMLElement | null {
+  const bg = findBg()
+  if (!bg) return null
+  let host = document.getElementById(ETT_HOST_ID)
+  if (!host) {
+    host = document.createElement('div')
+    host.id = ETT_HOST_ID
+    const story = document.querySelector<HTMLElement>('section#story')
+    if (story && story.parentNode) story.parentNode.insertBefore(host, story)
+    else if (bg.parentNode) bg.parentNode.insertBefore(host, bg.nextSibling)
   }
+  return host as HTMLElement
+}
+
+function installTimeline(): boolean {
+  if (ettInstalled) return true
+  const host = createHost()
+  if (!host) return false
+  ensureStyles()
   const root = createRoot(host)
   root.render(<ExperienceTimeline />)
+  ettInstalled = true
+  // Hide the stale fallback only after the new timeline committed (next frame).
+  requestAnimationFrame(() => {
+    const stale = findFallbackCard()
+    if (stale) stale.style.display = 'none'
+  })
+  return true
 }
 
-let done = false
-function boot() {
-  if (done) return
-  done = true
-  ensureStyles()
-  removeOldExperienceCard()
-  insertTimeline()
-}
-
-function schedule() {
-  // Defer past React hydration so removing the server-rendered card does not
-  // trigger Next hydration error #418 (same pattern as the fuzzy footer).
-  const start = () => setTimeout(boot, 350)
-  if (document.readyState === 'complete') {
-    start()
-  } else if (document.readyState === 'interactive') {
-    window.addEventListener('load', start, { once: true })
-  } else {
-    document.addEventListener('DOMContentLoaded', () => window.addEventListener('load', start, { once: true }))
+function sweep() {
+  if (findBg()) {
+    installTimeline()
+    return
   }
+  // Document-lifetime idempotency guard. This deployment is a static export
+  // that uses full page loads, so each document hosts exactly one page. We
+  // intentionally keep `ettInstalled` set and do NOT reset it here: resetting
+  // it without unmounting the React root would make a later `createRoot(host)`
+  // call fail ("Cannot create two roots for the same container"). SPA
+  // route-away/route-back remounting is therefore intentionally not claimed
+  // unless true unmount+remount is implemented and tested.
+}
+
+function watch() {
+  if (ettWatcher) return
+  sweep()
+  ettWatcher = new MutationObserver(() => {
+    if (ettDebounce !== null) window.clearTimeout(ettDebounce)
+    ettDebounce = window.setTimeout(sweep, 60)
+  })
+  ettWatcher.observe(document.body, { childList: true, subtree: true })
 }
 
 if (typeof window !== 'undefined') {
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    if (document.readyState === 'complete') schedule()
-    else window.addEventListener('load', schedule, { once: true })
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch, { once: true })
   } else {
-    document.addEventListener('DOMContentLoaded', () => window.addEventListener('load', schedule, { once: true }))
+    watch()
   }
 }
 
