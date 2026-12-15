@@ -229,19 +229,53 @@ const CSS = `
 .ett-head .ett-count { font-size: 0.875rem; color: var(--ett-muted); }
 .ett-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2rem, 4vw, 3.5rem);
+  grid-template-columns: auto 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
 }
-@media (min-width: 1024px) {
-  .ett-grid { grid-template-columns: minmax(260px, 340px) 1fr; gap: clamp(2.5rem, 5vw, 5rem); }
+.ett-beam {
+  position: relative;
+  width: 24px;
+  height: 100%;
+  min-height: 12rem;
 }
+@media (min-width: 768px) {
+  .ett-beam { width: 34px; }
+}
+.ett-rail {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: 0; bottom: 0; width: 2px;
+  border-radius: 999px;
+  background: var(--ett-line);
+}
+.ett-rail-fill {
+  position: absolute; left: 50%;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+  top: 0; bottom: 0; width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-ember, #e8363c), color-mix(in srgb, var(--color-ember, #e8363c) 45%, transparent));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-ember, #e8363c) 30%, transparent);
+}
+.ett-milestones { position: absolute; inset: 0; pointer-events: none; }
+.ett-milestone {
+  position: absolute; left: 50%; transform: translate(-50%, -50%);
+  width: 0.65rem; height: 0.65rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--ett-line);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.ett-milestone.is-active {
+  background: var(--color-ember, #e8363c);
+  border-color: var(--color-ember, #e8363c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ember, #e8363c) 22%, transparent);
+}
+.ett-content { min-width: 0; }
 .ett-nav { display: none; }
 @media (min-width: 1024px) {
-  .ett-nav { display: block; position: sticky; top: 7.5rem; align-self: start; }
+  .ett-nav { display: block; margin-bottom: clamp(2rem, 4vw, 3rem); }
 }
-.ett-nav-inner { position: relative; }
-.ett-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ett-line); }
-.ett-rail-fill { position: absolute; left: 0; top: 0; width: 1px; background: var(--color-ember, #e8363c); transition: height 0.4s ease; }
 .ett-nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
 .ett-nav-item {
   display: flex; align-items: baseline; gap: 0.9rem;
@@ -452,13 +486,21 @@ function ExperienceTimeline() {
     if (reduced) {
       const list = root.querySelector('.ett-cards')
       if (!list) return
+      const fillR = root.querySelector<HTMLElement>('.ett-rail-fill')
+      const setFill = (idx: number) => {
+        const p = ENTRIES.length > 1 ? idx / (ENTRIES.length - 1) : 0
+        if (fillR) gsap.set(fillR, { scaleY: p })
+      }
       const cards = Array.from(list.querySelectorAll<HTMLElement>('.ett-card'))
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((en) => {
             if (en.isIntersecting) {
               const idx = Number((en.target as HTMLElement).dataset.index)
-              if (!Number.isNaN(idx)) setActive(idx)
+              if (!Number.isNaN(idx)) {
+                setActive(idx)
+                setFill(idx)
+              }
             }
           })
         },
@@ -488,6 +530,19 @@ function ExperienceTimeline() {
           },
         })
       })
+      const fill = root.querySelector<HTMLElement>('.ett-rail-fill')
+      if (fill) {
+        gsap.set(fill, { transformOrigin: 'top center', scaleY: 0 })
+        const setScale = gsap.quickSetter(fill, 'scaleY')
+        ScrollTrigger.create({
+          id: 'beam-progress',
+          trigger: root,
+          start: 'top 85%',
+          end: 'bottom 40%',
+          scrub: true,
+          onUpdate: (self) => setScale(self.progress),
+        })
+      }
     }, root)
 
     const onLoad = () => ScrollTrigger.refresh()
@@ -497,8 +552,6 @@ function ExperienceTimeline() {
       window.removeEventListener('load', onLoad)
     }
   }, [])
-
-  const fillPct = ENTRIES.length ? (active / (ENTRIES.length - 1)) * 100 : 0
 
   return (
     <section
@@ -516,10 +569,24 @@ function ExperienceTimeline() {
         </div>
 
         <div className="ett-grid">
-          <nav className="ett-nav" aria-label="Experience timeline">
-            <div className="ett-nav-inner">
-              <div className="ett-rail" />
-              <div className="ett-rail-fill" style={{ height: `${fillPct}%` }} />
+          <div className="ett-beam">
+            <div className="ett-rail" />
+            <div className="ett-rail-fill" />
+            <div className="ett-milestones">
+              {ENTRIES.map((e, i) => (
+                <span
+                  key={e.n}
+                  className={`ett-milestone${i === active ? ' is-active' : ''}`}
+                  style={{
+                    top: `${ENTRIES.length > 1 ? (i / (ENTRIES.length - 1)) * 100 : 0}%`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="ett-content">
+            <nav className="ett-nav" aria-label="Experience timeline">
               <ol className="ett-nav-list">
                 {ENTRIES.map((e, i) => (
                   <li
@@ -531,13 +598,13 @@ function ExperienceTimeline() {
                   </li>
                 ))}
               </ol>
-            </div>
-          </nav>
+            </nav>
 
-          <div className="ett-cards">
-            {ENTRIES.map((e, i) => (
-              <ExpCard key={e.n} e={e} i={i} />
-            ))}
+            <div className="ett-cards">
+              {ENTRIES.map((e, i) => (
+                <ExpCard key={e.n} e={e} i={i} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -577,9 +644,9 @@ function ensureStyles() {
 //     deployment (a static export that loads one page per document), so
 //     `createRoot(host)` is never called twice on the same container.
 const ETT_HOST_ID = 'experience-timeline-host'
-let ettInstalled = false
+let ettRoot: Root | null = null
+let ettHostEl: HTMLElement | null = null
 let ettWatcher: MutationObserver | null = null
-let ettDebounce: number | null = null
 
 function findBg(): HTMLElement | null {
   return document.querySelector<HTMLElement>('section#experience')
@@ -614,51 +681,41 @@ function installTimeline(): boolean {
   const host = createHost()
   if (!host) return false
   ensureStyles()
-  if (!ettInstalled) {
+  // Mount into the host if we have not mounted yet, or if React's recovery
+  // replaced the host element with a new one (a fresh <div id=...> that has
+  // never received a root). We track the exact element we mounted into, not a
+  // boolean, so a re-created host is always rendered exactly once.
+  if (ettHostEl === null) {
     const root = createRoot(host)
     root.render(<ExperienceTimeline />)
-    ettInstalled = true
-    // Hide the stale fallback only after the new timeline committed (next frame).
-    requestAnimationFrame(() => {
-      const stale = findFallbackCard()
-      if (stale) stale.style.display = 'none'
-    })
-    return true
-  }
-  // React's hydration-error recovery (the site has a pre-existing, unrelated
-  // #418 that also fires on the homepage) can detach foreign nodes from the
-  // tree while re-rendering. If our host was removed after mounting, re-create
-  // it and re-mount once. This is idempotent and bounded: it only reacts to an
-  // actual removal (observed by the existing MutationObserver), never a timer.
-  if (!host.isConnected) {
-    const rg = document.getElementById(ETT_HOST_ID)
-    if (rg) rg.remove()
+    ettRoot = root
+    ettHostEl = host
+  } else if (ettHostEl !== host) {
+    // A different host element is live; mount into it once.
+    const root = createRoot(host)
+    root.render(<ExperienceTimeline />)
+    ettRoot = root
+    ettHostEl = host
+  } else if (!host.isConnected) {
+    // Same element we mounted into, but detached by React recovery.
+    const detached = document.getElementById(ETT_HOST_ID)
+    if (detached) detached.remove()
     const fresh = createHost()
     if (!fresh) return false
     const root = createRoot(fresh)
     root.render(<ExperienceTimeline />)
-    // React recovery re-created the fallback DOM, so the earlier `display:none`
-    // hide was lost. Re-apply it once the re-mounted timeline commits.
-    requestAnimationFrame(() => {
-      const stale = findFallbackCard()
-      if (stale) stale.style.display = 'none'
-    })
+    ettRoot = root
+    ettHostEl = fresh
   }
+  const stale = findFallbackCard()
+  if (stale) stale.style.display = 'none'
   return true
 }
 
 function sweep() {
   if (findBg()) {
     installTimeline()
-    return
   }
-  // Document-lifetime idempotency guard. This deployment is a static export
-  // that uses full page loads, so each document hosts exactly one page. We
-  // intentionally keep `ettInstalled` set and do NOT reset it here: resetting
-  // it without unmounting the React root would make a later `createRoot(host)`
-  // call fail ("Cannot create two roots for the same container"). SPA
-  // route-away/route-back remounting is therefore intentionally not claimed
-  // unless true unmount+remount is implemented and tested.
 }
 
 /**
@@ -684,17 +741,15 @@ function sweep() {
  */
 function startWhenReady() {
   if (ettWatcher) return
-  const go = () => {
-    sweep()
-  }
-  if (document.readyState === 'complete') {
-    go()
-  } else {
-    window.addEventListener('load', go, { once: true })
-  }
+  // Install as early as the DOM allows, and re-assert on every mutation
+  // (synchronous, idempotent re-mount guarded by `ettInstalled`, so it can
+  // never create a second root on the same live host container). This wins
+  // the race against the site's pre-existing #418 hydration recovery, which
+  // can re-render and strip our host / re-create the fallback.
+  const go = () => sweep()
+  go()
   ettWatcher = new MutationObserver(() => {
-    if (ettDebounce !== null) window.clearTimeout(ettDebounce)
-    ettDebounce = window.setTimeout(sweep, 60)
+    sweep()
   })
   ettWatcher.observe(document.body, { childList: true, subtree: true })
 }
