@@ -611,18 +611,39 @@ function createHost(): HTMLElement | null {
 }
 
 function installTimeline(): boolean {
-  if (ettInstalled) return true
   const host = createHost()
   if (!host) return false
   ensureStyles()
-  const root = createRoot(host)
-  root.render(<ExperienceTimeline />)
-  ettInstalled = true
-  // Hide the stale fallback only after the new timeline committed (next frame).
-  requestAnimationFrame(() => {
-    const stale = findFallbackCard()
-    if (stale) stale.style.display = 'none'
-  })
+  if (!ettInstalled) {
+    const root = createRoot(host)
+    root.render(<ExperienceTimeline />)
+    ettInstalled = true
+    // Hide the stale fallback only after the new timeline committed (next frame).
+    requestAnimationFrame(() => {
+      const stale = findFallbackCard()
+      if (stale) stale.style.display = 'none'
+    })
+    return true
+  }
+  // React's hydration-error recovery (the site has a pre-existing, unrelated
+  // #418 that also fires on the homepage) can detach foreign nodes from the
+  // tree while re-rendering. If our host was removed after mounting, re-create
+  // it and re-mount once. This is idempotent and bounded: it only reacts to an
+  // actual removal (observed by the existing MutationObserver), never a timer.
+  if (!host.isConnected) {
+    const rg = document.getElementById(ETT_HOST_ID)
+    if (rg) rg.remove()
+    const fresh = createHost()
+    if (!fresh) return false
+    const root = createRoot(fresh)
+    root.render(<ExperienceTimeline />)
+    // React recovery re-created the fallback DOM, so the earlier `display:none`
+    // hide was lost. Re-apply it once the re-mounted timeline commits.
+    requestAnimationFrame(() => {
+      const stale = findFallbackCard()
+      if (stale) stale.style.display = 'none'
+    })
+  }
   return true
 }
 
@@ -640,9 +661,37 @@ function sweep() {
   // unless true unmount+remount is implemented and tested.
 }
 
-function watch() {
+/**
+ * startWhenReady — reliably installs the timeline in this static-export
+ * deployment.
+ *
+ * Why not DOMContentLoaded: Next.js App Router scripts are deferred, so they
+ * execute before DOMContentLoaded, but React hydration itself is scheduled
+ * asynchronously and may not be finished when DOMContentLoaded fires. This is
+ * the only step that ever inserted the host <div> into the React-hydrated
+ * page tree before hydration completed, producing the intermittent hydration
+ * error #418 that made React discard the host and restore the server fallback
+ * (the "must refresh to see the timeline" symptom).
+ *
+ * Instead we wait for `window.load`. Every navigation in this static export is
+ * a full page load, so `load` always fires, and by then the deferred hydration
+ * bootstrap (and the synchronous React hydration pass) has run — the page
+ * tree is stable and safe to extend.
+ *
+ * The MutationObserver is kept only as an idempotent safety net for any later
+ * DOM changes; it can never create a second root because `ettInstalled` is
+ * never reset.
+ */
+function startWhenReady() {
   if (ettWatcher) return
-  sweep()
+  const go = () => {
+    sweep()
+  }
+  if (document.readyState === 'complete') {
+    go()
+  } else {
+    window.addEventListener('load', go, { once: true })
+  }
   ettWatcher = new MutationObserver(() => {
     if (ettDebounce !== null) window.clearTimeout(ettDebounce)
     ettDebounce = window.setTimeout(sweep, 60)
@@ -651,11 +700,7 @@ function watch() {
 }
 
 if (typeof window !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watch, { once: true })
-  } else {
-    watch()
-  }
+  startWhenReady()
 }
 
 export { ExperienceTimeline }
