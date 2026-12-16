@@ -392,7 +392,7 @@ function Stat({
         <div className="text-[13px] leading-tight" style={{ color: MUTED }}>
           {label}
         </div>
-        <div className="mt-1 flex items-baseline gap-1.5">
+        <div className="mt-1.5 flex items-baseline gap-1.5">
           <span
             className="font-semibold tabular-nums transition-colors duration-500 motion-reduce:transition-none"
             style={{ color: accent, fontSize: size, lineHeight: 1, letterSpacing: "-0.02em" }}
@@ -401,7 +401,7 @@ function Stat({
           </span>
           <span className="text-[14px]">{unit}</span>
         </div>
-        <div className="mt-0.5 text-[12px]" style={{ color: MUTED }}>
+        <div className="mt-1.5 text-[12px] leading-snug" style={{ color: MUTED }}>
           {sub}
         </div>
       </div>
@@ -423,15 +423,7 @@ function Stat({
       )}
       <div
         className="text-right font-semibold tabular-nums transition-colors duration-500 motion-reduce:transition-none"
-        style={{
-          color: accent,
-          fontSize: size,
-          lineHeight: 0.95,
-          letterSpacing: "-0.02em",
-          background: "color-mix(in srgb, var(--color-background,#ffffff) 82%, transparent)",
-          borderRadius: 8,
-          padding: "0.08em 0.35em",
-        }}
+        style={{ color: accent, fontSize: size, lineHeight: 0.95, letterSpacing: "-0.02em" }}
       >
         {value}
       </div>
@@ -531,7 +523,7 @@ export default function ContributionSkyline({
     // morph: t is linear time 0 (2D) → 1 (3D); the camera eases it, the bars wave it
     let t = 0
     let target = 0
-    let visible = false
+    let entered = false
     // orbit offsets, eased toward their goals
     let yaw = 0
     let elev = 0
@@ -677,8 +669,13 @@ export default function ContributionSkyline({
       const b2 = extent(camera(0), 0, true)
       H2 = 20 + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (W - gutter - 4)
       const b3 = extent(camera(1), 1, true)
-      const natural = ((b3.maxy - b3.miny) / (b3.maxx - b3.minx)) * (W - 40) + 40
-      H3 = Math.max(Math.min(natural, W * 0.72, 620), Math.min(natural, 240))
+      const bw3 = Math.max(1e-6, b3.maxx - b3.minx)
+      const bh3 = b3.maxy - b3.miny
+      // Height the 3D scene needs when fitted to the available width, plus
+      // symmetric top/bottom padding — so the full year fits without the
+      // bottom bars being clipped and without blank space above the scene.
+      const H3raw = (bh3 / bw3) * (W - 40) + 40
+      H3 = Math.min(720, Math.max(220, Math.round(H3raw)))
       Hmax = Math.ceil(Math.max(H2, H3))
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(Hmax * dpr)
@@ -702,7 +699,7 @@ export default function ContributionSkyline({
       const b = extent(cam, e, false)
       const pad = lerp(2, 20, e)
       const left = pad + gutter * (1 - e)
-      const top = pad + 20 * (1 - e)
+      const top = pad + 12 * (1 - e)
       const aw = W - left - pad
       const ah = Hc - top - pad
       const bw = Math.max(1e-6, b.maxx - b.minx)
@@ -1043,11 +1040,12 @@ export default function ContributionSkyline({
       refreshActive()
     }
 
-    const setTarget = (goal?: number) => {
-      const g = goal ?? (visible ? cfg.current.target : 0)
-      if (g !== target) {
-        target = g
-        if (g === 0) {
+    const setTarget = () => {
+      const goal = cfg.current.target
+      if (!entered) return
+      if (goal !== target) {
+        target = goal
+        if (goal === 0) {
           yawGoal = 0
           elevGoal = 0
         }
@@ -1060,28 +1058,26 @@ export default function ContributionSkyline({
     retheme()
     relayout()
 
-    // The 3D view folds out of the flat one while the stage is on screen, and
-    // folds back flat when it scrolls out — repeatable in both directions, with
-    // a single eased loop (the observer only steers the target, never fights it).
-    const applyVisibility = (isVisible: boolean) => {
-      visible = isVisible
-      if (visible) {
-        if (reduced) t = cfg.current.target
-        setTarget(cfg.current.target)
-      } else {
-        setTarget(0)
-      }
+    // The 3D view rises out of the flat one the first time it is seen.
+    const enter = () => {
+      if (entered) return
+      entered = true
+      if (reduced) t = cfg.current.target
+      setTarget()
     }
     let io: IntersectionObserver | null = null
     if ("IntersectionObserver" in window) {
       io = new IntersectionObserver(
         (entries) => {
-          for (const en of entries) applyVisibility(en.isIntersecting)
+          if (entries.some((en) => en.isIntersecting)) {
+            enter()
+            io?.disconnect()
+          }
         },
-        { threshold: 0.2 },
+        { threshold: 0.35 },
       )
       io.observe(stage)
-    } else applyVisibility(true)
+    } else enter()
 
     const ro = new ResizeObserver(() => {
       if (Math.round(stage.clientWidth) !== W) relayout()
@@ -1169,11 +1165,11 @@ export default function ContributionSkyline({
     return f.format(dayMs(a)) + " — " + f.format(dayMs(b))
   }
   const is3d = view === "3d"
-  const corners = showStats && width >= 560
-  const bigSize = Math.round(Math.max(30, Math.min(50, width * 0.055)))
+  const corners = false
+  const bigSize = Math.round(Math.max(30, Math.min(56, width * 0.058)))
   const statBlocks = [
-    { label: "1 year total", value: nf.format(stats.total), unit: noun(stats.total), sub: range(stats.first, stats.last, true) },
-    { label: "Busiest day", value: nf.format(stats.busiest.count), unit: noun(stats.busiest.count), sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "—" },
+    { label: "Total contributions", value: nf.format(stats.total), unit: noun(stats.total), sub: range(stats.first, stats.last, true) },
+    { label: "Most active day", value: nf.format(stats.busiest.count), unit: noun(stats.busiest.count), sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "—" },
     { label: "Longest streak", value: nf.format(stats.longest.days), unit: stats.longest.days === 1 ? "day" : "days", sub: range(stats.longest.start, stats.longest.end) },
     { label: "Current streak", value: nf.format(stats.current.days), unit: stats.current.days === 1 ? "day" : "days", sub: range(stats.current.start, stats.current.end) },
   ]
@@ -1187,7 +1183,7 @@ export default function ContributionSkyline({
   return (
     <section
       ref={rootRef}
-      className={"relative w-full rounded-xl border p-4 font-sans sm:p-5 " + className}
+      className={"relative w-full rounded-[18px] border p-4 font-sans sm:p-5 " + className}
       style={{
         background: "var(--color-background, #ffffff)",
         color: "var(--color-foreground, #171717)",
@@ -1206,18 +1202,9 @@ export default function ContributionSkyline({
           <div
             role="group"
             aria-label="Chart view"
-            className="relative inline-flex rounded-md border p-0.5"
+            className="relative inline-flex items-center gap-1 rounded-full border p-1"
             style={{ borderColor: "var(--color-border, #e5e5e5)" }}
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0.5 bottom-0.5 left-0.5 w-8 rounded transition-transform duration-500 motion-reduce:transition-none"
-              style={{
-                background: "var(--color-foreground, #171717)",
-                transform: is3d ? "translateX(100%)" : "translateX(0)",
-                transitionTimingFunction: ease,
-              }}
-            />
             {(["2d", "3d"] as const).map((v) => (
               <button
                 key={v}
@@ -1226,24 +1213,26 @@ export default function ContributionSkyline({
                 aria-label={v === "2d" ? "Flat heat map" : "3D skyline"}
                 title={v === "2d" ? "Flat heat map" : "3D skyline"}
                 onClick={() => setView(v)}
-                className="relative z-10 grid h-7 w-8 cursor-pointer place-items-center rounded border-0 bg-transparent p-0 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                className="relative inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border-0 px-3.5 py-2 text-[12px] font-medium leading-none transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                 style={{
                   color: view === v ? "var(--color-background, #ffffff)" : MUTED,
+                  background: view === v ? "var(--color-foreground, #171717)" : "transparent",
                   outlineColor: "var(--color-foreground, #171717)",
                 }}
               >
                 {v === "2d" ? <GridIcon /> : <CubeIcon />}
+                {v.toUpperCase()}
               </button>
             ))}
           </div>
         )}
       </header>
 
-      <div className="relative rounded-lg border" style={{ borderColor: "var(--color-border, #e5e5e5)" }}>
+      <div className="relative rounded-[12px] border" style={{ borderColor: "var(--color-border, #e5e5e5)" }}>
         <div className="relative px-3 pt-3 sm:px-4 sm:pt-4">
           <div
             ref={stageRef}
-            className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
+            className="relative w-full overflow-hidden rounded-[10px] outline-offset-4 has-[:focus-visible]:outline-2"
             style={{ height: 150, outlineColor: "var(--color-foreground, #171717)" }}
           >
             <canvas
@@ -1262,7 +1251,7 @@ export default function ContributionSkyline({
               <>
                 <div
                   aria-hidden={!is3d}
-                  className="pointer-events-none absolute top-2 right-2 flex flex-col items-end gap-5 transition-[opacity,transform] motion-reduce:transition-none"
+                  className="pointer-events-none absolute top-1 right-1 flex flex-col items-end gap-5 transition-[opacity,transform] motion-reduce:transition-none"
                   style={{
                     opacity: is3d ? 1 : 0,
                     transform: is3d ? "translateY(0)" : "translateY(-10px)",
@@ -1276,7 +1265,7 @@ export default function ContributionSkyline({
                 </div>
                 <div
                   aria-hidden={!is3d}
-                  className="pointer-events-none absolute bottom-2 left-2 flex flex-col items-start gap-5 transition-[opacity,transform] motion-reduce:transition-none"
+                  className="pointer-events-none absolute bottom-1 left-1 flex flex-col items-start gap-5 transition-[opacity,transform] motion-reduce:transition-none"
                   style={{
                     opacity: is3d ? 1 : 0,
                     transform: is3d ? "translateY(0)" : "translateY(10px)",
@@ -1339,7 +1328,7 @@ export default function ContributionSkyline({
             }}
           >
             <div className="min-h-0 overflow-hidden">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-4 px-3 pt-4 pb-1 sm:px-4 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-6 px-3 pt-5 pb-2 sm:grid-cols-2 sm:px-4 lg:grid-cols-4">
                 {statBlocks.map((b) => (
                   <Stat key={b.label} {...b} accent={theme.accent} size={28} align="stack" />
                 ))}
@@ -1366,8 +1355,8 @@ export default function ContributionSkyline({
             <span className="flex-1">{footer}</span>
           )}
           {showLegend && (
-            <div className="flex items-center gap-1.5" onMouseLeave={() => setLegendLevel(-1)}>
-              <span className="mr-0.5">Less</span>
+            <div className="flex items-center gap-2" onMouseLeave={() => setLegendLevel(-1)}>
+              <span className="mr-1">Less</span>
               {theme.swatches.map((c, i) => (
                 <button
                   key={i}
@@ -1387,7 +1376,7 @@ export default function ContributionSkyline({
                   }}
                 />
               ))}
-              <span className="ml-0.5">More</span>
+              <span className="ml-1">More</span>
             </div>
           )}
         </div>
