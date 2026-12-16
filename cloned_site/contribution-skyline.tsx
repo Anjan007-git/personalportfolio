@@ -1170,7 +1170,6 @@ export default function ContributionSkyline({
   const statBlocks = [
     { label: "Total contributions", value: nf.format(stats.total), unit: noun(stats.total), sub: range(stats.first, stats.last, true) },
     { label: "Most active day", value: nf.format(stats.busiest.count), unit: noun(stats.busiest.count), sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "—" },
-    { label: "Longest streak", value: nf.format(stats.longest.days), unit: stats.longest.days === 1 ? "day" : "days", sub: range(stats.longest.start, stats.longest.end) },
     { label: "Current streak", value: nf.format(stats.current.days), unit: stats.current.days === 1 ? "day" : "days", sub: range(stats.current.start, stats.current.end) },
   ]
   const showRow = showStats && !(is3d && corners)
@@ -1183,7 +1182,7 @@ export default function ContributionSkyline({
   return (
     <section
       ref={rootRef}
-      className={"relative w-full rounded-[18px] border p-4 font-sans sm:p-5 " + className}
+      className={"relative w-full overflow-hidden rounded-[18px] border p-4 font-sans sm:p-5 " + className}
       style={{
         background: "var(--color-background, #ffffff)",
         color: "var(--color-foreground, #171717)",
@@ -1328,7 +1327,7 @@ export default function ContributionSkyline({
             }}
           >
             <div className="min-h-0 overflow-hidden">
-              <div className="grid grid-cols-1 gap-x-6 gap-y-6 px-3 pt-5 pb-2 sm:grid-cols-2 sm:px-4 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-6 px-3 pt-5 pb-2 sm:grid-cols-3 sm:px-4">
                 {statBlocks.map((b) => (
                   <Stat key={b.label} {...b} accent={theme.accent} size={28} align="stack" />
                 ))}
