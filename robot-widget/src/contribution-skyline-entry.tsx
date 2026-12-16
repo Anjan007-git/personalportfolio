@@ -15,10 +15,11 @@ import ContributionSkyline, { type ContributionDay } from '../../cloned_site/con
  * "unavailable" state with Retry. We NEVER render the component's generated
  * sample year in production, so no fabricated totals/streaks/dates are shown.
  *
- * The auto 2D → 3D rise is the component's own IntersectionObserver: every bar
- * starts flat (2D, t = 0) and folds up into the 3D skyline the first time the
- * stage scrolls into view, while the component's default `defaultView="3d"`
- * supplies the "rise" target. No manual toggle is exposed (`showToggle={false}`).
+ * The original 21st.dev component is used as-is: the 2D/3D toggle (default
+ * `showToggle`) lets the visitor switch views repeatedly in both directions,
+ * and the component's own IntersectionObserver rises the flat heat map into the
+ * 3D skyline the first time the stage scrolls into view. Real data only — the
+ * generated sample year is never rendered in production.
  */
 
 const HOST_ID = 'contribution-skyline-host'
@@ -176,7 +177,7 @@ function App() {
         )}
 
         {state === 'ok' && (
-          <ContributionSkyline data={data} showToggle={false} />
+          <ContributionSkyline data={data} />
         )}
       </div>
     </section>
