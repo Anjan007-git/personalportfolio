@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const contributions = require('./lib/contributions.cjs');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'cloned_site');
@@ -83,7 +84,7 @@ const server = http.createServer((req, res) => {
       try {
         const entry = { date: new Date().toISOString(), path: pathname, data: body };
         fs.appendFileSync(path.join(__dirname, 'contact_submissions.jsonl'), JSON.stringify(entry) + '\n');
-      } catch (e) {}
+      } catch (e) { }
 
       // Return Next.js App Router action response
       res.writeHead(200, {
@@ -91,6 +92,27 @@ const server = http.createServer((req, res) => {
         'Access-Control-Allow-Origin': '*'
       });
       res.end('0:{"a":{"ok":true},"f":[]}\n');
+    });
+    return;
+  }
+
+  // 0b. GitHub contributions for the About skyline (same-origin JSON)
+  if (pathname === '/api/contributions') {
+    if (req.method !== 'GET') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'method not allowed' }));
+      return;
+    }
+    contributions.getContributions().then((data) => {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=3600'
+      });
+      res.end(JSON.stringify(data));
+    }).catch(() => {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'contributions unavailable' }));
     });
     return;
   }
