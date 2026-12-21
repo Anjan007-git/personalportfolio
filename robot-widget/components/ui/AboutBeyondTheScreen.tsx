@@ -1,5 +1,11 @@
 import React, { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { GlassActionButton } from './GlassActionButton'
+
+const ENTRY_SWEEP = {
+  from: 'center' as const,
+  colors: ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+}
 
 export interface BeyondTheScreenEntryProps {
   onEnter: () => void
@@ -13,28 +19,26 @@ export function BeyondTheScreenEntry({ onEnter, isTransitioning }: BeyondTheScre
         <div className="abm-entry-copy">
           <div className="abm-entry-kicker">
             <span className="abm-entry-dot" aria-hidden="true" />
-            <span>Personal Edition</span>
+            <span>A Little More Human</span>
           </div>
-          <h2 className="abm-entry-title">Beyond the Screen</h2>
+          <h2 className="abm-entry-title">Beyond the Screen.</h2>
           <p className="abm-entry-desc">
-            Step away from the code to discover my personal side — books, vinyl, photography, and the stories behind the engineer.
+            A glimpse into what shapes me beyond technology — the books I read, the music I return to, the moments I capture, and the stories I love.
           </p>
         </div>
 
-        <button
-          type="button"
-          className="abm-btn abm-btn-enter"
-          onClick={onEnter}
+        <GlassActionButton
+          material="tinted"
+          size="lg"
+          className="bg-[#0a6cff] text-white"
+          sweep={ENTRY_SWEEP}
+          onAction={onEnter}
+          isTransitioning={isTransitioning}
           disabled={isTransitioning}
-          aria-label="Enter Beyond the Screen personal mode"
+          ariaLabel="Enter Beyond the Screen personal mode"
         >
-          <span>Explore Beyond the Screen</span>
-          <span className="abm-btn-icon" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-          </span>
-        </button>
+          Explore Beyond the Screen
+        </GlassActionButton>
       </div>
     </div>
   )
@@ -84,28 +88,11 @@ export function PersonalModeExperience({
 
   useEffect(() => {
     if (!isActive || !rootRef.current) return
+    // Instant reveal: the incoming personal content appears fully and immediately —
+    // no fade or slide animation on mode entry.
     const items = rootRef.current.querySelectorAll<HTMLElement>('[data-abm-reveal]')
-    if (reducedMotion) {
-      gsap.set(items, { opacity: 1, y: 0, clearProps: 'transform' })
-      return
-    }
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        items,
-        { opacity: 0, y: 22 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          stagger: 0.08,
-          clearProps: 'transform'
-        }
-      )
-    }, rootRef)
-
-    return () => ctx.revert()
-  }, [isActive, reducedMotion])
+    gsap.set(items, { opacity: 1, y: 0, clearProps: 'transform' })
+  }, [isActive])
 
   useEffect(() => {
     if (isActive && topButtonRef.current) {
