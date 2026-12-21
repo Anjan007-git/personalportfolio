@@ -195,160 +195,458 @@ const ENTRIES: ExperienceEntry[] = [
 
 const CSS = `
 #experience-timeline {
-  --ett-ink: var(--color-ink, #0f1115);
-  --ett-muted: color-mix(in srgb, var(--color-ink, #0f1115) 60%, transparent);
-  --ett-line: color-mix(in srgb, var(--color-ink, #0f1115) 14%, transparent);
+  --t7-bg: var(--color-paper, #ffffff);
+  --t7-fg: var(--color-ink, #0f1115);
+  --t7-muted: color-mix(in srgb, var(--color-ink, #0f1115) 56%, transparent);
+  --t7-muted-bg: color-mix(in srgb, var(--color-ink, #0f1115) 6%, transparent);
+  --t7-border: color-mix(in srgb, var(--color-ink, #0f1115) 18%, transparent);
+  --t7-primary: var(--color-ember, #e8363c);
 }
 #experience-timeline.tone-paper {
-  background: var(--color-paper, #fff);
-  color: var(--color-ink, #0f1115);
+  background: var(--t7-bg);
+  color: var(--t7-fg);
 }
-#experience-timeline .wrap {
-  max-width: 78rem;
+.t7-container {
+  max-width: 48rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-inline: 1rem;
+  padding-block: 2.5rem;
 }
-.ett-head {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 1rem;
-  border-top: 1px solid var(--ett-line);
-  padding-top: clamp(1.5rem, 3vw, 2.75rem);
-  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+@media (min-width: 640px) {
+  .t7-container {
+    padding-inline: 1.5rem;
+    padding-block: 4rem;
+  }
 }
-.ett-head .ett-badge {
-  width: 0.7em; height: 0.7em; border-radius: 0.15em;
-  background: var(--color-ember, #e8363c);
-  display: inline-block; margin-right: 0.6rem;
-}
-.ett-head h2 {
-  font-size: 1em; font-weight: 400; letter-spacing: -0.02em;
-  display: flex; align-items: center;
-}
-.ett-head .ett-count { font-size: 0.875rem; color: var(--ett-muted); }
-.ett-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  align-items: start;
-}
-.ett-beam {
-  position: relative;
-  width: 24px;
-  height: 100%;
-  min-height: 12rem;
-}
-@media (min-width: 768px) {
-  .ett-beam { width: 34px; }
-}
-.ett-rail {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  top: 0; bottom: 0; width: 2px;
-  border-radius: 999px;
-  background: var(--ett-line);
-}
-.ett-rail-fill {
-  position: absolute; left: 50%;
-  transform: translateX(-50%) scaleY(0);
-  transform-origin: top center;
-  top: 0; bottom: 0; width: 2px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-ember, #e8363c), color-mix(in srgb, var(--color-ember, #e8363c) 45%, transparent));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--color-ember, #e8363c) 30%, transparent);
-}
-.ett-milestones { position: absolute; inset: 0; pointer-events: none; }
-.ett-milestone {
-  position: absolute; left: 50%; transform: translate(-50%, -50%);
-  width: 0.65rem; height: 0.65rem;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--ett-line);
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.ett-milestone.is-active {
-  background: var(--color-ember, #e8363c);
-  border-color: var(--color-ember, #e8363c);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ember, #e8363c) 22%, transparent);
-}
-.ett-content { min-width: 0; }
-.ett-nav { display: none; }
 @media (min-width: 1024px) {
-  .ett-nav { display: block; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .t7-container {
+    padding-inline: 2rem;
+    padding-block: 6rem;
+  }
 }
-.ett-nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-.ett-nav-item {
-  display: flex; align-items: baseline; gap: 0.9rem;
-  padding: 0.55rem 0.75rem; border-radius: 0.75rem;
-  font-size: 0.9375rem; color: var(--ett-muted);
-  transition: background 0.3s ease, color 0.3s ease;
-  cursor: default;
+.t7-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
 }
-.ett-nav-item .ett-n { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--ett-muted); width: 1.6rem; }
-.ett-nav-item.is-active { color: var(--ett-ink); background: color-mix(in srgb, var(--color-ink, #0f1115) 5%, transparent); }
-.ett-nav-item.is-active .ett-n { color: var(--color-ember, #e8363c); }
-.ett-cards { display: flex; flex-direction: column; }
-.ett-card {
-  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
-  border-top: 1px solid var(--ett-line);
+.t7-eyebrow {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--t7-primary);
+  letter-spacing: -0.01em;
 }
-.ett-card:last-child { border-bottom: 1px solid var(--ett-line); }
-.ett-card-top { display: flex; align-items: flex-start; gap: 1.25rem; }
-.ett-logo {
-  flex: 0 0 auto; width: 64px; height: 64px;
-  border-radius: 50%; background: #fff;
-  border: 1px solid var(--ett-line);
-  display: grid; place-items: center;
+.t7-heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--t7-fg);
+}
+@media (min-width: 640px) {
+  .t7-eyebrow { font-size: 1.25rem; }
+  .t7-heading { font-size: 1.875rem; }
+}
+@media (min-width: 1024px) {
+  .t7-heading { font-size: 2.25rem; }
+}
+
+.t7-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--t7-muted);
+}
+/* Segmented scroll-animated vertical timeline (matching TimelineComponent07) */
+.t7-wrap {
+  position: relative;
+  width: 100%;
+}
+.t7-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.t7-spacer {
+  height: 4rem;
+}
+@media (min-width: 640px) {
+  .t7-spacer { height: 7.5rem; }
+}
+.t7-row {
+  position: relative;
+}
+.t7-row:not(:last-of-type) {
+  padding-bottom: 2.5rem;
+}
+@media (min-width: 640px) {
+  .t7-row:not(:last-of-type) {
+    padding-bottom: 4rem;
+  }
+}
+.t7-index {
+  position: absolute;
+  left: 1.75rem;
+  transform: translateX(-50%);
+  width: fit-content;
+  padding-inline: 0.25rem;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--t7-muted);
+  font-variant-numeric: tabular-nums;
+  will-change: transform, opacity;
+}
+.t7-content {
+  min-width: 0;
+  padding-left: 4rem;
+  will-change: transform, opacity;
+}
+.t7-seg {
+  position: absolute;
+  left: 1.75rem;
+  width: 2px;
+  transform: translateX(-50%);
   overflow: hidden;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-ink, #0f1115) 8%, transparent);
+  background: transparent;
+  pointer-events: none;
 }
-.ett-logo img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-.ett-logo .ett-initials {
-  font-weight: 600; font-size: 1.1rem; color: var(--ett-ink);
-  letter-spacing: 0.02em;
+.t7-seg-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 2px;
+  height: 0;
+  border-radius: 9999px;
+  background: var(--t7-border);
 }
-.ett-role { font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 500; line-height: 1.25; }
-.ett-org { margin-top: 0.2rem; color: var(--ett-muted); }
-.ett-meta { margin-top: 0.5rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; color: var(--ett-muted); }
-.ett-type { display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.5rem; border: 1px solid var(--ett-line); border-radius: 999px; font-family: var(--font-sans, system-ui); }
-.ett-desc { margin-top: 1rem; max-width: 58ch; color: var(--ett-muted); line-height: 1.6; font-size: 0.9375rem; }
-.ett-focuses { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.ett-focus { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; color: var(--ett-ink); }
-.ett-focus .ett-fdot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--color-ember, #e8363c); align-self: flex-start; margin-top: 0.28em; }
-.ett-focus .ett-fdates { margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; color: var(--ett-muted); }
-.ett-expand { margin-top: 0.75rem; }
-.ett-seemore {
-  background: none; border: none; padding: 0;
-  font: inherit; font-weight: 500; letter-spacing: -0.01em;
-  color: var(--color-ember, #e8363c); cursor: pointer;
+@media (min-width: 640px) {
+  .t7-index {
+    left: 2.25rem;
+    font-size: 1.25rem;
+  }
+  .t7-content {
+    padding-left: 5rem;
+  }
+  .t7-seg {
+    left: 2.25rem;
+  }
 }
-.ett-seemore:hover { text-decoration: underline; }
-.ett-hidden { overflow: hidden; }
-.ett-bullets {
-  list-style: none; margin: 0.75rem 0 0; padding: 0;
-  display: flex; flex-direction: column; gap: 0.5rem;
+
+/* Open editorial ExperienceCard (no boxed card border) */
+.t7-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
-.ett-bullets li {
-  position: relative; padding-left: 1.15rem;
-  color: var(--ett-muted); line-height: 1.55; font-size: 0.9375rem;
+.t7-card-head {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  align-items: flex-start;
 }
-.ett-bullets li::before {
-  content: ''; position: absolute; left: 0; top: 0.55em;
-  width: 0.36rem; height: 0.36rem; border-radius: 50%;
-  background: var(--color-ember, #e8363c);
+@media (min-width: 640px) {
+  .t7-card-head {
+    align-items: center;
+  }
 }
-.ett-focus { align-items: flex-start; }
-.ett-focus-body { flex: 1; min-width: 0; }
-.ett-focus-head { display: flex; align-items: baseline; gap: 0.75rem; }
-.ett-focus-label { color: var(--ett-ink); }
-.ett-fdesc { margin-top: 0.55rem; color: var(--ett-muted); line-height: 1.55; font-size: 0.9375rem; max-width: 58ch; }
-.ett-focus .ett-bullets { margin-top: 0.55rem; }
-.ett-focus .ett-expand { margin-top: 0.6rem; }
-.ett-desc.ett-has-hidden { margin-bottom: 0; }
+.t7-logo-box {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  background: var(--t7-muted-bg);
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .t7-logo-box {
+    width: 3.375rem;
+    height: 3.375rem;
+  }
+}
+.t7-logo-img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  display: block;
+}
+@media (min-width: 640px) {
+  .t7-logo-img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+.t7-initials {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--t7-fg);
+}
+.t7-company {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--t7-muted);
+}
+.t7-role {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--t7-fg);
+}
+@media (min-width: 640px) {
+  .t7-role {
+    font-size: 1.5rem;
+  }
+}
+.t7-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 640px) {
+  .t7-meta {
+    font-size: 1rem;
+  }
+}
+.t7-meta-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--t7-fg);
+}
+.t7-cal-img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+.t7-cal-svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  color: var(--t7-muted);
+}
+.t7-status {
+  margin-left: 0.45rem;
+  font-weight: 500;
+  color: var(--t7-primary);
+}
+.t7-desc {
+  margin: 0;
+  max-width: 36.25rem;
+  line-height: 1.62;
+  font-size: 0.9375rem;
+  color: var(--t7-muted);
+}
+
+/* Lenovo dual focus sub-list */
+.t7-focuses {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-left: 0.95rem;
+  border-left: 2px solid var(--t7-border);
+}
+.t7-focus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+.t7-focus-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--t7-fg);
+}
+.t7-focus-dates {
+  font-size: 0.8125rem;
+  color: var(--t7-muted);
+}
+.t7-focus-desc {
+  margin: 0.4rem 0 0;
+  max-width: 36.25rem;
+  font-size: 0.915rem;
+  line-height: 1.58;
+  color: var(--t7-muted);
+}
+
+/* Expandable recovered bullet points */
+.t7-expand {
+  margin-top: 0.15rem;
+}
+.t7-seemore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  padding: 0.15rem 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--t7-primary);
+  cursor: pointer;
+}
+.t7-seemore:hover {
+  text-decoration: underline;
+}
+.t7-seemore:focus-visible {
+  outline: 2px solid var(--t7-primary);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+.t7-chevron {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 0.25s ease;
+}
+.t7-chevron.is-open {
+  transform: rotate(180deg);
+}
+.t7-hidden {
+  overflow: hidden;
+}
+.t7-bullets {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  max-width: 36.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.t7-bullets li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.915rem;
+  line-height: 1.58;
+  color: var(--t7-muted);
+}
+.t7-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 9999px;
+  background: var(--t7-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #experience-timeline * { transition: none !important; animation: none !important; }
+  #experience-timeline *,
+  #experience-timeline *::before,
+  #experience-timeline *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 `
+
+const CONTENT_LIFT = 10
+const LINE_GAP = 28
+const CALENDAR_ICON_URL =
+  'https://cdn.21st.dev/assets/mirror/5d/5d627b2be605614ee3610dd6ba4384f0d6c693cdfe19873ed6fd6993e3746594.png'
+
+type Segment = { start: number; end: number }
+
+function CalendarIcon() {
+  const [failed, setFailed] = useState(false)
+  if (!failed) {
+    return (
+      <img
+        src={CALENDAR_ICON_URL}
+        alt=""
+        aria-hidden="true"
+        className="t7-cal-img"
+        onError={() => setFailed(true)}
+      />
+    )
+  }
+  return (
+    <svg
+      className="t7-cal-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  )
+}
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={`t7-chevron${open ? ' is-open' : ''}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  )
+}
+
+function fallbackInitials(org: string, explicit?: string): string {
+  if (explicit) return explicit
+  return org
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('')
+}
+
+function CompanyLogo({ e }: { e: ExperienceEntry }) {
+  const [failed, setFailed] = useState(false)
+  const showImg = Boolean(e.logo) && !failed
+  return (
+    <div className="t7-logo-box">
+      {showImg ? (
+        <img
+          src={e.logo}
+          alt={e.logoAlt ?? `${e.org} logo`}
+          loading="lazy"
+          className="t7-logo-img"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="t7-initials" aria-hidden="true">
+          {fallbackInitials(e.org, e.initials)}
+        </span>
+      )}
+    </div>
+  )
+}
 
 function ExpandBlock({ items }: { items: string[] }) {
   const [open, setOpen] = useState(false)
@@ -375,7 +673,7 @@ function ExpandBlock({ items }: { items: string[] }) {
         {
           height: 'auto',
           opacity: 1,
-          duration: 0.4,
+          duration: 0.36,
           ease: 'power2.inOut',
           clearProps: 'height',
           onComplete: () => ScrollTrigger.refresh(),
@@ -385,7 +683,7 @@ function ExpandBlock({ items }: { items: string[] }) {
       gsap.to(el, {
         height: 0,
         opacity: 0,
-        duration: 0.3,
+        duration: 0.28,
         ease: 'power2.inOut',
         onComplete: () => {
           el.style.display = 'none'
@@ -397,21 +695,22 @@ function ExpandBlock({ items }: { items: string[] }) {
   }
 
   return (
-    <div className="ett-expand">
+    <div className="t7-expand">
       <button
         type="button"
-        className="ett-seemore"
+        className="t7-seemore"
         aria-expanded={open}
         onClick={toggle}
       >
-        {open ? 'See less' : 'See more'}
+        <span>{open ? 'See less' : 'See more'}</span>
+        <ChevronIcon open={open} />
       </button>
       <div
         ref={innerRef}
-        className="ett-hidden"
+        className="t7-hidden"
         style={{ display: open ? 'block' : 'none' }}
       >
-        <ul className="ett-bullets">
+        <ul className="t7-bullets">
           {items.map((b, i) => (
             <li key={i}>{b}</li>
           ))}
@@ -421,128 +720,189 @@ function ExpandBlock({ items }: { items: string[] }) {
   )
 }
 
-function ExpCard({ e, i }: { e: ExperienceEntry; i: number }) {
+function ExperienceCard({ e }: { e: ExperienceEntry }) {
   return (
-    <article className="ett-card" data-index={i}>
-      <div className="ett-card-top">
-        <div className="ett-logo">
-          {e.logo ? (
-            <img src={e.logo} alt={e.logoAlt ?? e.org} loading="lazy" />
-          ) : (
-            <span className="ett-initials">{e.initials}</span>
-          )}
-        </div>
+    <div className="t7-card">
+      <div className="t7-card-head">
+        <CompanyLogo e={e} />
         <div>
-          <div className="ett-role">{e.role}</div>
-          <div className="ett-org">{e.org}</div>
-          <div className="ett-meta">
-            {e.type ? <span className="ett-type">{e.type}</span> : null}
-          </div>
-          {e.dates ? <div className="ett-meta">{e.dates}</div> : null}
+          <p className="t7-company">{e.org}</p>
+          <h3 className="t7-role">{e.role}</h3>
         </div>
       </div>
 
+      <div className="t7-meta">
+        <p className="t7-meta-line">
+          <CalendarIcon />
+          <span>
+            {e.dates}
+            {e.type ? <span className="t7-status">· {e.type}</span> : null}
+          </span>
+        </p>
+      </div>
+
       {e.focuses ? (
-        <div className="ett-focuses">
+        <div className="t7-focuses">
           {e.focuses.map((f) => (
-            <div key={f.label} className="ett-focus">
-              <span className="ett-fdot" />
-              <div className="ett-focus-body">
-                <div className="ett-focus-head">
-                  <span className="ett-focus-label">{f.label}</span>
-                  <span className="ett-fdates">{f.dates}</span>
-                </div>
-                {f.bullets ? (
-                  <ul className="ett-bullets">
-                    {f.bullets.map((b, bi) => (
-                      <li key={bi}>{b}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                {f.desc ? <p className="ett-fdesc">{f.desc}</p> : null}
-                {f.hidden ? <ExpandBlock items={f.hidden} /> : null}
+            <div key={f.label}>
+              <div className="t7-focus-head">
+                <span className="t7-focus-label">{f.label}</span>
+                <span className="t7-focus-dates">{f.dates}</span>
               </div>
+              {f.bullets ? (
+                <ul className="t7-bullets">
+                  {f.bullets.map((b, bi) => (
+                    <li key={bi}>{b}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {f.desc ? <p className="t7-focus-desc">{f.desc}</p> : null}
+              {f.hidden ? <ExpandBlock items={f.hidden} /> : null}
             </div>
           ))}
         </div>
       ) : null}
 
-      {e.desc ? <p className="ett-desc">{e.desc}</p> : null}
+      {e.desc ? <p className="t7-desc">{e.desc}</p> : null}
       {e.hidden ? <ExpandBlock items={e.hidden} /> : null}
-    </article>
+    </div>
   )
 }
 
 function ExperienceTimeline() {
-  const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const listRef = useRef<HTMLOListElement | null>(null)
+  const rowNodes = useRef<Array<HTMLLIElement | null>>([])
+  const indexNodes = useRef<Array<HTMLDivElement | null>>([])
+  const segFillNodes = useRef<Array<HTMLDivElement | null>>([])
+  const [segments, setSegments] = useState<Segment[]>([])
 
+  // Measure segmented vertical line gaps between numbered index markers
+  useEffect(() => {
+    const contentNode = listRef.current
+    if (!contentNode) return
+
+    const measure = () => {
+      const containerTop = contentNode.getBoundingClientRect().top
+      const bounds = rowNodes.current
+        .map((rowNode, i) =>
+          rowNode ? { rowNode, indexNode: indexNodes.current[i] } : null,
+        )
+        .filter(
+          (entry): entry is { rowNode: HTMLLIElement; indexNode: HTMLDivElement } =>
+            !!entry?.indexNode,
+        )
+        .map(({ rowNode, indexNode }) => {
+          const top = rowNode.getBoundingClientRect().top - containerTop
+          const height = indexNode.getBoundingClientRect().height
+          return { top, bottom: top + height }
+        })
+
+      if (!bounds.length) return
+
+      let cursor = 0
+      const nextSegments: Segment[] = []
+      bounds.forEach((bound) => {
+        nextSegments.push({
+          start: cursor,
+          end: Math.max(cursor, bound.top - LINE_GAP),
+        })
+        cursor = bound.bottom + LINE_GAP
+      })
+      setSegments(nextSegments)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(contentNode)
+    return () => observer.disconnect()
+  }, [])
+
+  // GSAP ScrollTrigger row reveals + progressive segmented line reveal
   useEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    const container = containerRef.current
+    if (!root || !container || !segments.length) return
 
     const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     if (reduced) {
-      const list = root.querySelector('.ett-cards')
-      if (!list) return
-      const fillR = root.querySelector<HTMLElement>('.ett-rail-fill')
-      const setFill = (idx: number) => {
-        const p = ENTRIES.length > 1 ? idx / (ENTRIES.length - 1) : 0
-        if (fillR) gsap.set(fillR, { scaleY: p })
-      }
-      const cards = Array.from(list.querySelectorAll<HTMLElement>('.ett-card'))
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              const idx = Number((en.target as HTMLElement).dataset.index)
-              if (!Number.isNaN(idx)) {
-                setActive(idx)
-                setFill(idx)
-              }
-            }
-          })
-        },
-        { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
-      )
-      cards.forEach((c) => obs.observe(c))
-      return () => obs.disconnect()
+      indexNodes.current.forEach((el) => {
+        if (el) gsap.set(el, { opacity: 1, y: 0 })
+      })
+      rowNodes.current.forEach((row) => {
+        const content = row?.querySelector<HTMLElement>('.t7-content')
+        if (content) gsap.set(content, { opacity: 1, y: -CONTENT_LIFT })
+      })
+      segments.forEach((seg, i) => {
+        const fill = segFillNodes.current[i]
+        if (fill) gsap.set(fill, { height: seg.end - seg.start })
+      })
+      return
     }
 
+    const totalHeight = segments[segments.length - 1]?.end ?? 0
+
     const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.ett-card', root)
-      cards.forEach((card, i) => {
-        gsap.from(card, {
-          y: 26,
-          opacity: 0,
-          duration: 0.55,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: card, start: 'top 88%' },
-        })
-        ScrollTrigger.create({
-          id: `card-${i}`,
-          trigger: card,
-          start: 'top center',
-          end: 'bottom center',
-          onToggle: (self) => {
-            if (self.isActive) setActive(i)
-          },
-        })
+      // Each row fades/slides in with CONTENT_LIFT preserved on content
+      rowNodes.current.forEach((row, i) => {
+        if (!row) return
+        const idxEl = indexNodes.current[i]
+        const contentEl = row.querySelector<HTMLElement>('.t7-content')
+        if (idxEl) {
+          gsap.fromTo(
+            idxEl,
+            { opacity: 0, y: 32 },
+            {
+              opacity: 1,
+              y: 0,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 78%',
+                end: 'top 48%',
+                scrub: 0.45,
+              },
+            },
+          )
+        }
+        if (contentEl) {
+          gsap.fromTo(
+            contentEl,
+            { opacity: 0, y: 32 - CONTENT_LIFT },
+            {
+              opacity: 1,
+              y: -CONTENT_LIFT,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 78%',
+                end: 'top 48%',
+                scrub: 0.45,
+              },
+            },
+          )
+        }
       })
-      const fill = root.querySelector<HTMLElement>('.ett-rail-fill')
-      if (fill) {
-        gsap.set(fill, { transformOrigin: 'top center', scaleY: 0 })
-        const setScale = gsap.quickSetter(fill, 'scaleY')
-        ScrollTrigger.create({
-          id: 'beam-progress',
-          trigger: root,
-          start: 'top 85%',
-          end: 'bottom 40%',
-          scrub: true,
-          onUpdate: (self) => setScale(self.progress),
-        })
-      }
+
+      // Progressive segmented vertical line reveal across the full timeline
+      ScrollTrigger.create({
+        id: 't7-segments-reveal',
+        trigger: container,
+        start: 'top 80%',
+        end: 'bottom 60%',
+        scrub: true,
+        onUpdate: (self) => {
+          const revealed = self.progress * totalHeight
+          segments.forEach((seg, i) => {
+            const fill = segFillNodes.current[i]
+            if (!fill) return
+            const h = Math.min(Math.max(revealed - seg.start, 0), seg.end - seg.start)
+            fill.style.height = `${h}px`
+          })
+        },
+      })
     }, root)
 
     const onLoad = () => ScrollTrigger.refresh()
@@ -551,61 +911,70 @@ function ExperienceTimeline() {
       ctx.revert()
       window.removeEventListener('load', onLoad)
     }
-  }, [])
+  }, [segments])
 
   return (
     <section
       id="experience-timeline"
       ref={rootRef}
-      className="tone-paper py-[clamp(4rem,9vw,8rem)]"
+      aria-labelledby="t7-heading"
+      className="tone-paper"
     >
-      <div className="wrap">
-        <div className="ett-head">
-          <h2>
-            <span className="ett-badge" />
+      <div className="t7-container">
+        <div className="t7-header">
+          <p className="t7-eyebrow">PROFESSIONAL JOURNEY</p>
+          <h2 id="t7-heading" className="t7-heading">
             Experience
           </h2>
-          <span className="ett-count">({ENTRIES.length.toString().padStart(2, '0')} roles)</span>
+          <p className="t7-subtitle">
+            My professional experience, roles, and contributions.
+          </p>
         </div>
 
-        <div className="ett-grid">
-          <div className="ett-beam">
-            <div className="ett-rail" />
-            <div className="ett-rail-fill" />
-            <div className="ett-milestones">
-              {ENTRIES.map((e, i) => (
-                <span
-                  key={e.n}
-                  className={`ett-milestone${i === active ? ' is-active' : ''}`}
-                  style={{
-                    top: `${ENTRIES.length > 1 ? (i / (ENTRIES.length - 1)) * 100 : 0}%`,
+        <div ref={containerRef} className="t7-wrap">
+          <ol ref={listRef} className="t7-list">
+            <li aria-hidden="true" className="t7-spacer" />
+
+            {ENTRIES.map((e, i) => (
+              <li
+                key={e.n}
+                ref={(node) => {
+                  rowNodes.current[i] = node
+                }}
+                className="t7-row"
+                data-index={i}
+              >
+                <div
+                  ref={(node) => {
+                    indexNodes.current[i] = node
                   }}
+                  aria-hidden="true"
+                  className="t7-index"
+                >
+                  {e.n}
+                </div>
+                <div className="t7-content">
+                  <ExperienceCard e={e} />
+                </div>
+              </li>
+            ))}
+
+            {segments.map((seg, i) => (
+              <div
+                key={`seg-${i}`}
+                aria-hidden="true"
+                style={{ top: seg.start, height: seg.end - seg.start }}
+                className="t7-seg"
+              >
+                <div
+                  ref={(node) => {
+                    segFillNodes.current[i] = node
+                  }}
+                  className="t7-seg-fill"
                 />
-              ))}
-            </div>
-          </div>
-
-          <div className="ett-content">
-            <nav className="ett-nav" aria-label="Experience timeline">
-              <ol className="ett-nav-list">
-                {ENTRIES.map((e, i) => (
-                  <li
-                    key={e.n}
-                    className={`ett-nav-item${i === active ? ' is-active' : ''}`}
-                  >
-                    <span className="ett-n">{e.n}</span>
-                    <span>{e.org}</span>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            <div className="ett-cards">
-              {ENTRIES.map((e, i) => (
-                <ExpCard key={e.n} e={e} i={i} />
-              ))}
-            </div>
-          </div>
+              </div>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -620,29 +989,10 @@ function ensureStyles() {
   document.head.appendChild(style)
 }
 
-// --- Hydration-aware, idempotent bootstrap ------------------------------
-// The previous `window.load + 350ms` heuristic failed in two ways:
-//   1. `window.load` does not re-fire on client-side (SPA) navigation, so the
-//      timeline could be skipped entirely when coming from the homepage.
-//   2. On cold loads the fixed timer could fire before React finished hydrating,
-//      so removing the server-rendered card mid-hydration produced error #418
-//      and the timeline never appeared (the "missing until refresh" bug).
-//
-// Replacement:
-//   * A debounced MutationObserver on <body> watches for `section#experience`
-//     appearing. This covers direct loads, refresh, AND SPA navigation without
-//     ever relying on `window.load`.
-//   * The React root is always mounted into our OWN host <div> (never React-owned
-//     DOM), so hydration is never disrupted by mounting.
-//   * The stale server-rendered fallback is only hidden via `display:none`
-//     (a styling-only change, safe at any hydration stage). It is never
-//     physically removed: removing React-owned DOM is the only step that could
-//     trigger hydration error #418, so we deliberately keep the fallback in
-//     the DOM (hidden) for the lifetime of the document.
-//   * `ettInstalled` guarantees exactly ONE timeline per document. It is set
-//     the first time the section is seen and never reset, matching this
-//     deployment (a static export that loads one page per document), so
-//     `createRoot(host)` is never called twice on the same container.
+// --- Independent, hydration-safe, idempotent bootstrap ------------------
+// Anchors directly on #experience-timeline-host or section#story (never on the
+// removed Background section#experience), and mounts into a clean inner
+// container when the host element carries a foreign React fiber from Next.js.
 const ETT_HOST_ID = 'experience-timeline-host'
 let ettRoot: Root | null = null
 let ettHostEl: HTMLElement | null = null
@@ -653,20 +1003,24 @@ function isAboutPath(): boolean {
   return p === '/about' || p === '/about/' || p === '/about.html'
 }
 
-function findBg(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('section#experience')
+function findAnchor(): HTMLElement | null {
+  return (
+    document.getElementById(ETT_HOST_ID) ??
+    document.getElementById('contribution-skyline-host') ??
+    document.querySelector<HTMLElement>('section#story')
+  )
 }
 
 function createHost(): HTMLElement | null {
-  const bg = findBg()
-  if (!bg) return null
   let host = document.getElementById(ETT_HOST_ID)
   if (!host) {
+    const beforeEl =
+      document.getElementById('contribution-skyline-host') ??
+      document.querySelector<HTMLElement>('section#story')
+    if (!beforeEl || !beforeEl.parentNode) return null
     host = document.createElement('div')
     host.id = ETT_HOST_ID
-    const story = document.querySelector<HTMLElement>('section#story')
-    if (story && story.parentNode) story.parentNode.insertBefore(host, story)
-    else if (bg.parentNode) bg.parentNode.insertBefore(host, bg.nextSibling)
+    beforeEl.parentNode.insertBefore(host, beforeEl)
   }
   return host as HTMLElement
 }
@@ -688,12 +1042,16 @@ function installTimeline(): boolean {
   if (!host) return false
   ensureStyles()
   // Reuse the pre-rendered #experience-timeline-host when present and mount
-  // exactly one React root per live host element.
+  // exactly one React root into a clean inner container (avoids colliding with
+  // Next.js __reactFiber$ keys on RSC-rendered hosts).
   if (ettRoot === null || ettHostEl !== host || !host.isConnected) {
     unmountTimeline()
     const target = host.isConnected ? host : createHost()
     if (!target) return false
-    const root = createRoot(target)
+    const inner = document.createElement('div')
+    inner.style.display = 'contents'
+    target.replaceChildren(inner)
+    const root = createRoot(inner)
     root.render(<ExperienceTimeline />)
     ettRoot = root
     ettHostEl = target
@@ -706,7 +1064,7 @@ function sweep() {
     unmountTimeline()
     return
   }
-  if (findBg()) {
+  if (findAnchor()) {
     installTimeline()
   } else {
     unmountTimeline()
