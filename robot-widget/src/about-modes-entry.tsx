@@ -5,73 +5,15 @@ import { BeyondTheScreenEntry, PersonalModeExperience } from '../components/ui/A
 
 const STYLES = `
 [data-about-modes="entry-mount"] {
-  position: relative;
-  z-index: 3;
-  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
-  width: 100%;
-}
-
-.abm-entry-inner {
+  /* Shared mode-switch slot: anchored to the top-right of the hero, at the
+     same coordinates as the Personal-mode return button (right edge aligns to
+     the .abm-wrap column; top matches the personal top-return padding). */
+  position: absolute;
+  top: clamp(5.5rem, 8vw, 7rem);
+  right: calc((100% - min(100% - clamp(2rem, 5vw, 5rem), 78rem)) / 2);
+  z-index: 30;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  padding: clamp(1.15rem, 2.4vw, 1.75rem) clamp(1.25rem, 2.8vw, 2.25rem);
-  border-radius: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: border-color 0.3s ease, background 0.3s ease;
-}
-
-.abm-entry-inner:hover {
-  border-color: rgba(232, 54, 60, 0.45);
-}
-
-.abm-entry-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  max-width: 36rem;
-}
-
-.abm-entry-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.abm-entry-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: var(--color-ember, #e8363c);
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.abm-entry-title {
-  margin: 0;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: #fff;
-}
-
-.abm-entry-desc {
-  margin: 0;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.72);
+  justify-content: flex-end;
 }
 
 .abm-btn {
@@ -101,18 +43,6 @@ const STYLES = `
   cursor: wait;
 }
 
-.abm-btn-enter {
-  height: 3rem;
-  padding: 0 0.45rem 0 1.25rem;
-  background: #fff;
-  color: #0a0a0a;
-}
-
-.abm-btn-enter:hover:not(:disabled) {
-  background: var(--color-ember, #e8363c);
-  color: #fff;
-}
-
 .abm-btn-icon {
   width: 2.1rem;
   height: 2.1rem;
@@ -127,12 +57,6 @@ const STYLES = `
 .abm-btn-icon svg {
   width: 0.9rem;
   height: 0.9rem;
-}
-
-.abm-btn-enter:hover:not(:disabled) .abm-btn-icon {
-  background: #fff;
-  color: var(--color-ember, #e8363c);
-  transform: translateX(2px);
 }
 
 .abm-btn-return-compact {
@@ -665,13 +589,17 @@ const STYLES = `
 }
 
 @media (max-width: 767px) {
-  .abm-entry-inner {
-    flex-direction: column;
-    align-items: flex-start;
+  [data-about-modes="entry-mount"] {
+    /* On mobile keep the switch compact and top-right, at the same offset as
+       the personal return button, above the profile card heading. The right
+       edge aligns to the same centered .abm-wrap column as the personal button. */
+    top: clamp(5.5rem, 8vw, 7rem);
+    right: calc((100% - min(100% - clamp(2rem, 5vw, 5rem), 78rem)) / 2);
   }
-  .abm-btn-enter {
-    width: 100%;
-    justify-content: space-between;
+  [data-about-modes="entry-mount"] .gab {
+    width: auto;
+    justify-content: center;
+    white-space: nowrap;
   }
   .abm-vinyl-panel {
     grid-template-columns: 1fr;
@@ -687,12 +615,17 @@ const STYLES = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .abm-top-return-inner {
-    align-items: flex-start;
+    /* Stack the return button at the top-right (same coordinates as the public
+       switch) with the mode pill beneath it, rather than wrapping the button
+       to a second line left-aligned. */
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abm-entry-inner,
   .abm-btn,
   .abm-btn-icon,
   .abm-book-cover {
