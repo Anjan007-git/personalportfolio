@@ -16,6 +16,14 @@ const STYLES = `
   justify-content: flex-end;
 }
 
+[data-about-modes="entry-mount"] .gab-label-short {
+  display: none;
+}
+
+[data-about-modes="entry-mount"] .gab-label-full {
+  display: inline;
+}
+
 .abm-btn {
   display: inline-flex;
   align-items: center;
@@ -597,9 +605,25 @@ const STYLES = `
     right: calc((100% - min(100% - clamp(2rem, 5vw, 5rem), 78rem)) / 2);
   }
   [data-about-modes="entry-mount"] .gab {
+    /* Compact mobile switch: reduced height, padding, font-size, and arrow
+       spacing, while preserving the blue glass surface and hover/press state. */
     width: auto;
+    height: 2.5rem;
+    padding: 0 1rem;
+    font-size: 0.8125rem;
+    gap: 0.4rem;
     justify-content: center;
     white-space: nowrap;
+  }
+  [data-about-modes="entry-mount"] .gab-arrow {
+    margin-left: 0.3rem;
+    font-size: 0.9em;
+  }
+  [data-about-modes="entry-mount"] .gab-label-full {
+    display: none;
+  }
+  [data-about-modes="entry-mount"] .gab-label-short {
+    display: inline;
   }
   .abm-vinyl-panel {
     grid-template-columns: 1fr;

@@ -13,34 +13,24 @@ export interface BeyondTheScreenEntryProps {
 }
 
 export function BeyondTheScreenEntry({ onEnter, isTransitioning }: BeyondTheScreenEntryProps) {
+  // Single mode-switch button. Positioned at the top-right of the hero in the
+  // ' entry-mount' slot — the same coordinates as the Personal-mode return button
+  // so the switch appears to stay in one place while the page content changes.
   return (
-    <div className="abm-entry" data-about-modes="entry-card">
-      <div className="abm-entry-inner">
-        <div className="abm-entry-copy">
-          <div className="abm-entry-kicker">
-            <span className="abm-entry-dot" aria-hidden="true" />
-            <span>A Little More Human</span>
-          </div>
-          <h2 className="abm-entry-title">Beyond the Screen.</h2>
-          <p className="abm-entry-desc">
-            A glimpse into what shapes me beyond technology — the books I read, the music I return to, the moments I capture, and the stories I love.
-          </p>
-        </div>
-
-        <GlassActionButton
-          material="tinted"
-          size="lg"
-          className="bg-[#0a6cff] text-white"
-          sweep={ENTRY_SWEEP}
-          onAction={onEnter}
-          isTransitioning={isTransitioning}
-          disabled={isTransitioning}
-          ariaLabel="Enter Beyond the Screen personal mode"
-        >
-          Explore Beyond the Screen
-        </GlassActionButton>
-      </div>
-    </div>
+    <GlassActionButton
+      material="tinted"
+      size="lg"
+      className="bg-[#0a6cff] text-white"
+      sweep={ENTRY_SWEEP}
+      onAction={onEnter}
+      isTransitioning={isTransitioning}
+      disabled={isTransitioning}
+      ariaLabel="Enter Beyond the Screen personal mode"
+    >
+      {/* Full label on desktop/tablet; short label on mobile (toggled by CSS). */}
+      <span className="gab-label-full">Explore Beyond the Screen</span>
+      <span className="gab-label-short" aria-hidden="true">Beyond the Screen</span>
+    </GlassActionButton>
   )
 }
 
