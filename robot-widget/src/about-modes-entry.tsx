@@ -770,121 +770,53 @@ function collectPublicTargets(pageEl: HTMLElement): HTMLElement[] {
 }
 
 function enterPersonal() {
-  if (!active || active.mode === 'personal' || active.transitioning) return
+  if (!active || active.mode === 'personal') return
   const state = active
   state.transitioning = true
   state.savedScrollY = window.scrollY
   // Re-collect targets at switch time so late-mounted timeline/skyline widgets are included
   state.publicSections = collectPublicTargets(state.pageEl)
-  renderState(state)
 
-  const rm = prefersReducedMotion()
-  const targets = state.publicSections
-
-  const showPersonal = () => {
-    targets.forEach(sec => {
-      sec.hidden = true
-      sec.setAttribute('aria-hidden', 'true')
-      gsap.set(sec, { clearProps: 'opacity,transform' })
-    })
-    state.personalContainer.hidden = false
-    state.personalContainer.setAttribute('aria-hidden', 'false')
-    state.mode = 'personal'
-    window.scrollTo({ top: 0, behavior: 'auto' })
-
-    if (rm) {
-      state.transitioning = false
-      renderState(state)
-      return
-    }
-
-    gsap.fromTo(
-      state.personalContainer,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 0.35,
-        ease: 'power2.out',
-        clearProps: 'opacity',
-        onComplete: () => {
-          state.transitioning = false
-          renderState(state)
-        }
-      }
-    )
-    renderState(state)
-  }
-
-  if (rm) {
-    showPersonal()
-    return
-  }
-
-  gsap.to(targets, {
-    opacity: 0,
-    y: -12,
-    duration: 0.22,
-    ease: 'power2.in',
-    onComplete: showPersonal
+  // Strip any residual inline styles from earlier cycles so nothing lingers.
+  gsap.set(state.personalContainer, { clearProps: 'all' })
+  state.publicSections.forEach(sec => {
+    gsap.set(sec, { clearProps: 'all' })
+    sec.hidden = true
+    sec.setAttribute('aria-hidden', 'true')
   })
+
+  // Show the incoming view in the same frame the outgoing view hides, so there
+  // is never a blank intermediate frame. No opacity/blur/transform tweens.
+  state.personalContainer.hidden = false
+  state.personalContainer.setAttribute('aria-hidden', 'false')
+
+  state.mode = 'personal'
+  state.transitioning = false
+  window.scrollTo({ top: 0, behavior: 'auto' })
+  renderState(state)
 }
 
 function exitPersonal() {
-  if (!active || active.mode === 'public' || active.transitioning) return
+  if (!active || active.mode === 'public') return
   const state = active
   state.transitioning = true
-  renderState(state)
 
-  const rm = prefersReducedMotion()
-  const targets = state.publicSections
+  // Strip residual inline styles, then hide personal and restore public in the
+  // same frame — no opacity/blur/transform tweens, no empty intermediate state.
+  gsap.set(state.personalContainer, { clearProps: 'all' })
+  state.personalContainer.hidden = true
+  state.personalContainer.setAttribute('aria-hidden', 'true')
 
-  const showPublic = () => {
-    state.personalContainer.hidden = true
-    state.personalContainer.setAttribute('aria-hidden', 'true')
-    gsap.set(state.personalContainer, { clearProps: 'opacity' })
-
-    targets.forEach(sec => {
-      sec.hidden = false
-      sec.removeAttribute('aria-hidden')
-    })
-    state.mode = 'public'
-    window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
-
-    if (rm) {
-      state.transitioning = false
-      renderState(state)
-      return
-    }
-
-    gsap.fromTo(
-      targets,
-      { opacity: 0, y: 14 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.4,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
-        onComplete: () => {
-          state.transitioning = false
-          renderState(state)
-        }
-      }
-    )
-    renderState(state)
-  }
-
-  if (rm) {
-    showPublic()
-    return
-  }
-
-  gsap.to(state.personalContainer, {
-    opacity: 0,
-    duration: 0.25,
-    ease: 'power2.in',
-    onComplete: showPublic
+  state.publicSections.forEach(sec => {
+    gsap.set(sec, { clearProps: 'all' })
+    sec.hidden = false
+    sec.removeAttribute('aria-hidden')
   })
+
+  state.mode = 'public'
+  state.transitioning = false
+  window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
+  renderState(state)
 }
 
 function unmountActive() {
