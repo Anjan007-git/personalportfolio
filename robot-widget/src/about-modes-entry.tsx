@@ -4,6 +4,13 @@ import gsap from 'gsap'
 import { BeyondTheScreenEntry, PersonalModeExperience } from '../components/ui/AboutBeyondTheScreen'
 
 const STYLES = `
+/* Reserve the vertical scrollbar gutter so it never appears/disappears between
+   modes, which would shift the viewport horizontally (a visible "shake") on
+   classic-scrollbar browsers. Applied only while the mode-switch is active. */
+html.abm-mode-stable {
+  scrollbar-gutter: stable;
+}
+
 [data-about-modes="entry-mount"] {
   /* Shared mode-switch slot: anchored to the top-right of the hero, at the
      same coordinates as the Personal-mode return button (right edge aligns to
@@ -733,47 +740,136 @@ function enterPersonal() {
   state.savedScrollY = window.scrollY
   // Re-collect targets at switch time so late-mounted timeline/skyline widgets are included
   state.publicSections = collectPublicTargets(state.pageEl)
+  renderState(state)
+
+  const rm = prefersReducedMotion()
 
   // Strip any residual inline styles from earlier cycles so nothing lingers.
   gsap.set(state.personalContainer, { clearProps: 'all' })
-  state.publicSections.forEach(sec => {
-    gsap.set(sec, { clearProps: 'all' })
-    sec.hidden = true
-    sec.setAttribute('aria-hidden', 'true')
-  })
 
-  // Show the incoming view in the same frame the outgoing view hides, so there
-  // is never a blank intermediate frame. No opacity/blur/transform tweens.
+  if (rm) {
+    // Reduced motion: instant synchronous swap, no animation.
+    state.publicSections.forEach(sec => {
+      gsap.set(sec, { clearProps: 'all' })
+      sec.hidden = true
+      sec.setAttribute('aria-hidden', 'true')
+    })
+    state.personalContainer.hidden = false
+    state.personalContainer.setAttribute('aria-hidden', 'false')
+    state.mode = 'personal'
+    state.transitioning = false
+    window.scrollTo({ top: 0, behavior: 'auto' })
+    renderState(state)
+    return
+  }
+
+  // Animated enter: fade the public view out while the personal view fades in
+  // over it, so there is never a blank frame or a layout jump. The incoming
+  // view is rendered as a fixed, full-viewport overlay on top of the still-
+  // present public page, so the two content layers overlap instead of shifting.
+  window.scrollTo({ top: 0, behavior: 'auto' })
+
   state.personalContainer.hidden = false
   state.personalContainer.setAttribute('aria-hidden', 'false')
+  gsap.set(state.personalContainer, {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflowY: 'auto',
+    opacity: 0,
+    clearProps: 'transform,filter,visibility'
+  })
 
-  state.mode = 'personal'
-  state.transitioning = false
-  window.scrollTo({ top: 0, behavior: 'auto' })
-  renderState(state)
+  const tl = gsap.timeline({
+    onComplete: () => {
+      state.publicSections.forEach(sec => {
+        sec.hidden = true
+        sec.setAttribute('aria-hidden', 'true')
+        gsap.set(sec, { clearProps: 'all' })
+      })
+      // Release the overlay so the personal view settles into normal flow at the
+      // top of the page (public sections are now hidden).
+      gsap.set(state.personalContainer, { clearProps: 'all' })
+      state.mode = 'personal'
+      state.transitioning = false
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      renderState(state)
+    }
+  })
+
+  tl.to(state.publicSections, { opacity: 0, duration: 0.32, ease: 'power2.inOut' }, 0)
+    .to(state.personalContainer, { opacity: 1, duration: 0.42, ease: 'power2.inOut' }, 0.06)
 }
 
 function exitPersonal() {
   if (!active || active.mode === 'public') return
   const state = active
   state.transitioning = true
+  renderState(state)
 
-  // Strip residual inline styles, then hide personal and restore public in the
-  // same frame — no opacity/blur/transform tweens, no empty intermediate state.
+  const rm = prefersReducedMotion()
+
+  // Strip residual inline styles from earlier cycles.
   gsap.set(state.personalContainer, { clearProps: 'all' })
-  state.personalContainer.hidden = true
-  state.personalContainer.setAttribute('aria-hidden', 'true')
+
+  if (rm) {
+    // Reduced motion: instant synchronous swap, no animation.
+    state.personalContainer.hidden = true
+    state.personalContainer.setAttribute('aria-hidden', 'true')
+    state.publicSections.forEach(sec => {
+      gsap.set(sec, { clearProps: 'all' })
+      sec.hidden = false
+      sec.removeAttribute('aria-hidden')
+    })
+    state.mode = 'public'
+    state.transitioning = false
+    window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
+    renderState(state)
+    return
+  }
+
+  // Animated exit: restore the public page as the base layer underneath, then
+  // fade the personal overlay away to reveal it — no blank frame, no jump.
+  window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
 
   state.publicSections.forEach(sec => {
     gsap.set(sec, { clearProps: 'all' })
     sec.hidden = false
     sec.removeAttribute('aria-hidden')
+    gsap.set(sec, { opacity: 0 })
   })
 
-  state.mode = 'public'
-  state.transitioning = false
-  window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
-  renderState(state)
+  // Turn the personal view into a fixed overlay so it fades out cleanly over the
+  // restored public page instead of collapsing the layout.
+  gsap.set(state.personalContainer, {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflowY: 'auto',
+    clearProps: 'transform,filter,visibility'
+  })
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      gsap.set(state.personalContainer, { clearProps: 'all' })
+      state.personalContainer.hidden = true
+      state.personalContainer.setAttribute('aria-hidden', 'true')
+      state.publicSections.forEach(sec => {
+        gsap.set(sec, { clearProps: 'all' })
+      })
+      state.mode = 'public'
+      state.transitioning = false
+      window.scrollTo({ top: state.savedScrollY, behavior: 'auto' })
+      renderState(state)
+    }
+  })
+
+  tl.to(state.personalContainer, { opacity: 0, duration: 0.32, ease: 'power2.inOut' }, 0)
+    .to(state.publicSections, { opacity: 1, duration: 0.42, ease: 'power2.inOut' }, 0.06)
 }
 
 function unmountActive() {
@@ -784,6 +880,7 @@ function unmountActive() {
     sec.removeAttribute('aria-hidden')
     gsap.set(sec, { clearProps: 'opacity,transform' })
   })
+  document.documentElement.classList.remove('abm-mode-stable')
   try {
     active.entryRoot.unmount()
   } catch {
@@ -841,6 +938,8 @@ function syncMount() {
 
   const entryRoot = createRoot(entryContainer)
   const personalRoot = createRoot(personalContainer)
+
+  document.documentElement.classList.add('abm-mode-stable')
 
   active = {
     pageEl,
