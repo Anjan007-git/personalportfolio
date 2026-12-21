@@ -107,9 +107,7 @@ function ensureGlassCss() {
 @media (prefers-reduced-motion: reduce) {
   .gab-arrow { transition: none; transform: none; }
 }
-@media (max-width: 767px) {
-  [data-about-modes="entry-mount"] .gab { width: 100%; justify-content: space-between; }
-}
+
 `
   document.head.appendChild(style)
 }

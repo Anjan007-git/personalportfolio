@@ -648,19 +648,13 @@ let ettRoot: Root | null = null
 let ettHostEl: HTMLElement | null = null
 let ettWatcher: MutationObserver | null = null
 
-function findBg(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('section#experience')
+function isAboutPath(): boolean {
+  const p = window.location.pathname
+  return p === '/about' || p === '/about/' || p === '/about.html'
 }
 
-function findFallbackCard(): HTMLElement | null {
-  const bg = findBg()
-  if (!bg) return null
-  return (
-    Array.from(bg.querySelectorAll<HTMLElement>('article')).find((a) => {
-      const h3 = a.querySelector('h3')
-      return !!h3 && h3.textContent?.trim() === 'Experience'
-    }) ?? null
-  )
+function findBg(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('section#experience')
 }
 
 function createHost(): HTMLElement | null {
@@ -677,85 +671,62 @@ function createHost(): HTMLElement | null {
   return host as HTMLElement
 }
 
+function unmountTimeline() {
+  if (ettRoot) {
+    try {
+      ettRoot.unmount()
+    } catch {
+      // Ignore unmount errors after route swap
+    }
+    ettRoot = null
+  }
+  ettHostEl = null
+}
+
 function installTimeline(): boolean {
   const host = createHost()
   if (!host) return false
   ensureStyles()
-  // Mount into the host if we have not mounted yet, or if React's recovery
-  // replaced the host element with a new one (a fresh <div id=...> that has
-  // never received a root). We track the exact element we mounted into, not a
-  // boolean, so a re-created host is always rendered exactly once.
-  if (ettHostEl === null) {
-    const root = createRoot(host)
+  // Reuse the pre-rendered #experience-timeline-host when present and mount
+  // exactly one React root per live host element.
+  if (ettRoot === null || ettHostEl !== host || !host.isConnected) {
+    unmountTimeline()
+    const target = host.isConnected ? host : createHost()
+    if (!target) return false
+    const root = createRoot(target)
     root.render(<ExperienceTimeline />)
     ettRoot = root
-    ettHostEl = host
-  } else if (ettHostEl !== host) {
-    // A different host element is live; mount into it once.
-    const root = createRoot(host)
-    root.render(<ExperienceTimeline />)
-    ettRoot = root
-    ettHostEl = host
-  } else if (!host.isConnected) {
-    // Same element we mounted into, but detached by React recovery.
-    const detached = document.getElementById(ETT_HOST_ID)
-    if (detached) detached.remove()
-    const fresh = createHost()
-    if (!fresh) return false
-    const root = createRoot(fresh)
-    root.render(<ExperienceTimeline />)
-    ettRoot = root
-    ettHostEl = fresh
+    ettHostEl = target
   }
-  const stale = findFallbackCard()
-  if (stale) stale.style.display = 'none'
   return true
 }
 
 function sweep() {
+  if (!isAboutPath()) {
+    unmountTimeline()
+    return
+  }
   if (findBg()) {
     installTimeline()
+  } else {
+    unmountTimeline()
   }
 }
 
-/**
- * startWhenReady — reliably installs the timeline in this static-export
- * deployment.
- *
- * Why not DOMContentLoaded: Next.js App Router scripts are deferred, so they
- * execute before DOMContentLoaded, but React hydration itself is scheduled
- * asynchronously and may not be finished when DOMContentLoaded fires. This is
- * the only step that ever inserted the host <div> into the React-hydrated
- * page tree before hydration completed, producing the intermittent hydration
- * error #418 that made React discard the host and restore the server fallback
- * (the "must refresh to see the timeline" symptom).
- *
- * Instead we wait for `window.load`. Every navigation in this static export is
- * a full page load, so `load` always fires, and by then the deferred hydration
- * bootstrap (and the synchronous React hydration pass) has run — the page
- * tree is stable and safe to extend.
- *
- * The MutationObserver is kept only as an idempotent safety net for any later
- * DOM changes; it can never create a second root because `ettInstalled` is
- * never reset.
- */
 function startWhenReady() {
   if (ettWatcher) return
-  // Install as early as the DOM allows, and re-assert on every mutation
-  // (synchronous, idempotent re-mount guarded by `ettInstalled`, so it can
-  // never create a second root on the same live host container). This wins
-  // the race against the site's pre-existing #418 hydration recovery, which
-  // can re-render and strip our host / re-create the fallback.
-  const go = () => sweep()
-  go()
-  ettWatcher = new MutationObserver(() => {
-    sweep()
-  })
+  sweep()
+  ettWatcher = new MutationObserver(() => sweep())
   ettWatcher.observe(document.body, { childList: true, subtree: true })
+  window.addEventListener('popstate', sweep, { passive: true })
 }
 
 if (typeof window !== 'undefined') {
-  startWhenReady()
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startWhenReady, { once: true })
+  } else {
+    startWhenReady()
+  }
 }
 
 export { ExperienceTimeline }

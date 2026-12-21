@@ -923,20 +923,31 @@ function syncMount() {
   const publicSections = collectPublicTargets(pageEl)
   if (publicSections.length === 0) return
 
-  // Place entry bar directly below the hero main introduction/content and before the next section
-  const entryContainer = document.createElement('div')
-  entryContainer.setAttribute('data-about-modes', 'entry-mount')
-  heroWrap.appendChild(entryContainer)
+  // Reuse pre-rendered entry/personal mounts if present so initial HTML is never duplicated.
+  // When the entry-mount slot was rendered by Next.js RSC (carries a foreign __reactFiber$ key),
+  // mount our React root into a clean inner container inside it so events never collide.
+  const existingEntry = heroWrap.querySelector<HTMLDivElement>('[data-about-modes="entry-mount"]')
+  const entryContainer = existingEntry ?? document.createElement('div')
+  if (!existingEntry) {
+    entryContainer.setAttribute('data-about-modes', 'entry-mount')
+    heroWrap.appendChild(entryContainer)
+  }
+  const entryMountTarget = document.createElement('div')
+  entryMountTarget.style.display = 'contents'
+  entryContainer.replaceChildren(entryMountTarget)
 
-  const personalContainer = document.createElement('div')
-  personalContainer.setAttribute('data-about-modes', 'personal-mount')
-  personalContainer.setAttribute('role', 'region')
-  personalContainer.setAttribute('aria-label', 'Beyond the Screen personal mode')
-  personalContainer.hidden = true
-  personalContainer.setAttribute('aria-hidden', 'true')
-  pageEl.appendChild(personalContainer)
+  const existingPersonal = pageEl.querySelector<HTMLDivElement>('[data-about-modes="personal-mount"]')
+  const personalContainer = existingPersonal ?? document.createElement('div')
+  if (!existingPersonal) {
+    personalContainer.setAttribute('data-about-modes', 'personal-mount')
+    personalContainer.setAttribute('role', 'region')
+    personalContainer.setAttribute('aria-label', 'Beyond the Screen personal mode')
+    personalContainer.hidden = true
+    personalContainer.setAttribute('aria-hidden', 'true')
+    pageEl.appendChild(personalContainer)
+  }
 
-  const entryRoot = createRoot(entryContainer)
+  const entryRoot = createRoot(entryMountTarget)
   const personalRoot = createRoot(personalContainer)
 
   document.documentElement.classList.add('abm-mode-stable')
@@ -959,55 +970,32 @@ function syncMount() {
 function scheduleSync() {
   if (syncScheduled) return
   syncScheduled = true
-  const run = () => {
+  queueMicrotask(() => {
     syncScheduled = false
     syncMount()
-  }
-  if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 350 })
-  } else {
-    globalThis.setTimeout(run, 120)
-  }
+  })
 }
 
-function isNextHydrated(): boolean {
-  const timeEl = document.querySelector<HTMLElement>('footer#contact span.tabular-nums')
-  return Boolean(timeEl && timeEl.textContent && timeEl.textContent.trim().length > 1)
+function initLifecycle() {
+  syncMount()
+  if (!navObserver && document.body) {
+    navObserver = new MutationObserver(() => {
+      if (!isAboutPath()) {
+        if (active) unmountActive()
+        return
+      }
+      const currentPage = document.querySelector<HTMLElement>('main#main > [data-page="true"]')
+      if (!currentPage || !active || active.pageEl !== currentPage || !active.entryContainer.isConnected) {
+        scheduleSync()
+      }
+    })
+    navObserver.observe(document.body, { childList: true, subtree: true })
+  }
+  window.addEventListener('popstate', scheduleSync, { passive: true })
 }
 
-function initAfterHydration() {
-  const startTime = performance.now()
-  const start = () => {
-    scheduleSync()
-    if (!navObserver && document.body) {
-      navObserver = new MutationObserver(() => {
-        if (!isAboutPath()) {
-          if (active) unmountActive()
-          return
-        }
-        const currentPage = document.querySelector<HTMLElement>('main#main > [data-page="true"]')
-        if (!currentPage || !active || active.pageEl !== currentPage || !active.entryContainer.isConnected) {
-          scheduleSync()
-        }
-      })
-      navObserver.observe(document.body, { childList: true, subtree: true })
-    }
-    window.addEventListener('popstate', scheduleSync, { passive: true })
-  }
-
-  const wait = () => {
-    if (isNextHydrated() || performance.now() - startTime >= 1500) {
-      window.requestAnimationFrame(start)
-      return
-    }
-    globalThis.setTimeout(wait, 100)
-  }
-
-  globalThis.setTimeout(wait, 220)
-}
-
-if (document.readyState === 'complete') {
-  initAfterHydration()
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLifecycle, { once: true })
 } else {
-  window.addEventListener('load', initAfterHydration, { once: true })
+  initLifecycle()
 }

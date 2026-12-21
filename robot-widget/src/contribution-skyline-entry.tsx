@@ -192,8 +192,25 @@ let cslRoot: Root | null = null
 let cslHostEl: HTMLElement | null = null
 let cslWatcher: MutationObserver | null = null
 
+function isAboutPath(): boolean {
+  const p = window.location.pathname
+  return p === '/about' || p === '/about/' || p === '/about.html'
+}
+
 function findStory(): HTMLElement | null {
   return document.querySelector<HTMLElement>('section#story')
+}
+
+function unmountSkyline() {
+  if (cslRoot) {
+    try {
+      cslRoot.unmount()
+    } catch {
+      // Ignore unmount errors after route swap
+    }
+    cslRoot = null
+  }
+  cslHostEl = null
 }
 
 function createHost(): HTMLElement | null {
@@ -213,10 +230,7 @@ function install(): boolean {
   if (!host) return false
   ensureStyles()
   if (cslRoot === null || cslHostEl !== host || !host.isConnected) {
-    const fresh = document.getElementById(HOST_ID)
-    if (!host.isConnected && fresh && fresh !== host) {
-      fresh.remove()
-    }
+    unmountSkyline()
     const target = host.isConnected ? host : createHost()
     if (!target) return false
     const root = createRoot(target)
@@ -228,7 +242,12 @@ function install(): boolean {
 }
 
 function sweep() {
+  if (!isAboutPath()) {
+    unmountSkyline()
+    return
+  }
   if (findStory()) install()
+  else unmountSkyline()
 }
 
 function startWhenReady() {
@@ -236,8 +255,13 @@ function startWhenReady() {
   sweep()
   cslWatcher = new MutationObserver(() => sweep())
   cslWatcher.observe(document.body, { childList: true, subtree: true })
+  window.addEventListener('popstate', sweep, { passive: true })
 }
 
 if (typeof window !== 'undefined') {
-  startWhenReady()
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startWhenReady, { once: true })
+  } else {
+    startWhenReady()
+  }
 }
