@@ -7,7 +7,7 @@ header[data-site-nav="true"]::before{content:"";position:fixed;inset:0 0 auto 0;
 html[data-nav-tone="paper"] header[data-site-nav="true"]::before{background:linear-gradient(180deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,.16) 52%,transparent 100%)}
 html:has([data-about-pure-black]):not([data-nav-tone="paper"]) header[data-site-nav="true"]::before{background:linear-gradient(180deg,rgba(0,0,0,.56) 0%,rgba(0,0,0,.2) 52%,transparent 100%)}
 #site-menu{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 28px rgba(0,0,0,.38)}
-section.tone-ink:not(#hero){background-image:radial-gradient(82% 54% at 50% 0%,rgba(255,255,255,.022) 0%,transparent 70%)}
+section.tone-ink:not(#hero):not(#statement):not(#desktop){background-image:radial-gradient(82% 54% at 50% 0%,rgba(255,255,255,.022) 0%,transparent 70%)}
 html:has([data-about-pure-black]) section.tone-ink{background-image:radial-gradient(76% 48% at 50% 0%,rgba(255,255,255,.014) 0%,transparent 68%)}
 @media (max-width:767.98px){:root{--pblur:5px}header[data-site-nav="true"]::before{height:64px}.side,.dock{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}}
 @media (prefers-reduced-motion:reduce){header[data-site-nav="true"]::before{-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}}
