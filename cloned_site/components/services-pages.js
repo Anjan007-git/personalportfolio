@@ -1,0 +1,470 @@
+/**
+ * Shared Services Pages Controller (/services and /services/<slug>)
+ * - Scoped Lenis smooth scrolling synchronized to a single GSAP ticker loop
+ * - Thomas Monavon-inspired lateral shared-image entry & reverse close transitions
+ * - Shared Project Inquiry Form handler with validation, unique reference ID generation,
+ *   structured receipt-printer-ready payload, duplicate-submit protection, and honest
+ *   backend-not-connected status reporting (no fake success messages).
+ */
+(function () {
+  "use strict";
+
+  var TRANSITION_KEY = "anj_svc_transition";
+  var RETURN_KEY = "anj_svc_return";
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lenisInstance = null;
+  var tickerCallback = null;
+
+  function teardownLenis() {
+    if (tickerCallback && window.gsap) {
+      window.gsap.ticker.remove(tickerCallback);
+      tickerCallback = null;
+    }
+    if (lenisInstance) {
+      try { lenisInstance.destroy(); } catch (_) {}
+      lenisInstance = null;
+    }
+  }
+
+  function initScopedLenis() {
+    if (reduced || !window.Lenis || !window.gsap) return;
+    teardownLenis();
+
+    lenisInstance = new window.Lenis({
+      duration: 1.0,
+      easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5,
+      autoRaf: false
+    });
+
+    if (window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      lenisInstance.on("scroll", window.ScrollTrigger.update);
+    }
+
+    tickerCallback = function (time) {
+      if (lenisInstance) lenisInstance.raf(time * 1000);
+    };
+    window.gsap.ticker.add(tickerCallback);
+    window.gsap.ticker.lagSmoothing(0);
+  }
+
+  function consumeOpeningState(currentSlug) {
+    try {
+      var raw = sessionStorage.getItem(TRANSITION_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || Date.now() - (parsed.ts || 0) > 7000) {
+        sessionStorage.removeItem(TRANSITION_KEY);
+        return null;
+      }
+      if (currentSlug && parsed.slug && parsed.slug !== currentSlug) {
+        return null;
+      }
+      sessionStorage.removeItem(TRANSITION_KEY);
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playEnterAnimation() {
+    var gsap = window.gsap;
+    var shell = document.querySelector(".svc-shell");
+    var heroImg = document.querySelector(".svc-hero-media img");
+    var slug = document.body.getAttribute("data-service-slug") || "";
+    var activeIndexAttr = document.body.getAttribute("data-service-index");
+    var state = consumeOpeningState(slug);
+
+    if (state && Number.isFinite(state.scrollY)) {
+      document.body.dataset.returnScrollY = String(state.scrollY);
+    }
+    if (state && Number.isFinite(state.activeIndex)) {
+      document.body.dataset.returnIndex = String(state.activeIndex);
+    } else if (activeIndexAttr !== null) {
+      document.body.dataset.returnIndex = activeIndexAttr;
+    }
+
+    if (reduced || !gsap || !shell) return;
+
+    var revealEls = document.querySelectorAll("[data-svc-reveal]");
+
+    if (state && heroImg) {
+      var tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.fromTo(
+        shell,
+        { x: Math.min(44, window.innerWidth * 0.035), opacity: 0.9 },
+        { x: 0, opacity: 1, duration: 0.56, clearProps: "transform,opacity" },
+        0
+      );
+      tl.fromTo(
+        heroImg,
+        { scale: 1.05 },
+        { scale: 1, duration: 0.78, clearProps: "transform" },
+        0
+      );
+      if (revealEls.length) {
+        tl.fromTo(
+          revealEls,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, stagger: 0.05, clearProps: "transform,opacity" },
+          0.06
+        );
+      }
+      return;
+    }
+
+    var directTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    if (revealEls.length) {
+      directTl.fromTo(
+        revealEls,
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.52, stagger: 0.05, clearProps: "transform,opacity" },
+        0.04
+      );
+    }
+    if (heroImg) {
+      directTl.fromTo(
+        heroImg,
+        { scale: 1.04 },
+        { scale: 1, duration: 0.72, clearProps: "transform" },
+        0
+      );
+    }
+  }
+
+  function setupScrollReveals() {
+    if (reduced || !window.gsap || !window.ScrollTrigger) return;
+    document.querySelectorAll("[data-svc-scroll-reveal]").forEach(function (el) {
+      window.gsap.fromTo(
+        el,
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true }
+        }
+      );
+    });
+  }
+
+  function runCloseTransition(href) {
+    var returnIndex = Number(document.body.dataset.returnIndex || 0);
+    var returnScrollY = Number(document.body.dataset.returnScrollY || 0);
+    var slug = document.body.getAttribute("data-service-slug") || "";
+
+    try {
+      sessionStorage.setItem(
+        RETURN_KEY,
+        JSON.stringify({
+          returnFrom: slug,
+          activeIndex: Number.isFinite(returnIndex) ? returnIndex : 0,
+          scrollY: Number.isFinite(returnScrollY) ? returnScrollY : 0,
+          ts: Date.now()
+        })
+      );
+    } catch (_) {}
+
+    var gsap = window.gsap;
+    var shell = document.querySelector(".svc-shell");
+    if (reduced || !gsap || !shell) {
+      window.location.assign(href);
+      return;
+    }
+
+    gsap.to(shell, {
+      x: Math.min(68, window.innerWidth * 0.055),
+      opacity: 0,
+      duration: 0.34,
+      ease: "power3.inOut",
+      onComplete: function () {
+        window.location.assign(href);
+      }
+    });
+  }
+
+  function generateReferenceId(slug) {
+    var prefix = (slug || "SVC")
+      .replace(/[^a-zA-Z]/g, "")
+      .slice(0, 3)
+      .toUpperCase() || "GEN";
+    var num;
+    if (window.crypto && window.crypto.getRandomValues) {
+      var arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      num = String(1000000 + (arr[0] % 9000000));
+    } else {
+      num = String(Date.now()).slice(-7);
+    }
+    return "SVC-" + prefix + "-" + num;
+  }
+
+  function isValidEmail(val) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
+  }
+
+  function bindInquiryForm() {
+    var form = document.getElementById("svc-inquiry-form");
+    if (!form || form.__bound) return;
+    form.__bound = true;
+
+    var serviceTitle = form.getAttribute("data-service-title") || "";
+    var serviceSlug = form.getAttribute("data-service-slug") || "";
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var statusBox = document.getElementById("svc-inquiry-status");
+    var isSubmitting = false;
+
+    function setFieldError(name, msg) {
+      var input = form.elements[name];
+      var err = form.querySelector('[data-error-for="' + name + '"]');
+      if (input && input.setAttribute) {
+        if (msg) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+      if (err) err.textContent = msg || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      var fullName = (form.elements.fullName?.value || "").trim();
+      var email = (form.elements.email?.value || "").trim();
+      var company = (form.elements.company?.value || "").trim();
+      var description = (form.elements.description?.value || "").trim();
+      var budget = (form.elements.budget?.value || "Not decided yet").trim();
+      var timeline = (form.elements.timeline?.value || "Flexible").trim();
+      var requirements = Array.prototype.slice
+        .call(form.querySelectorAll('input[name="requirements"]:checked'))
+        .map(function (el) { return el.value; });
+
+      var hasError = false;
+      setFieldError("fullName", "");
+      setFieldError("email", "");
+      setFieldError("description", "");
+
+      if (!fullName) {
+        setFieldError("fullName", "Please enter your full name.");
+        hasError = true;
+      }
+      if (!email) {
+        setFieldError("email", "Please enter your email address.");
+        hasError = true;
+      } else if (!isValidEmail(email)) {
+        setFieldError("email", "Please enter a valid email address.");
+        hasError = true;
+      }
+      if (!description) {
+        setFieldError("description", "Please share a short description of what you would like to build.");
+        hasError = true;
+      }
+
+      if (hasError) {
+        var firstInvalid = form.querySelector('[aria-invalid="true"]');
+        if (firstInvalid && firstInvalid.focus) firstInvalid.focus();
+        return;
+      }
+
+      isSubmitting = true;
+      var originalLabel = submitBtn ? submitBtn.textContent : "Send Message";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Preparing inquiry…";
+      }
+
+      var referenceId = generateReferenceId(serviceSlug);
+      var submittedAt = new Date().toISOString();
+
+      // Structured payload ready for future backend API & receipt-printer integration
+      var payload = {
+        referenceId: referenceId,
+        submittedAt: submittedAt,
+        serviceName: serviceTitle,
+        serviceSlug: serviceSlug,
+        fullName: fullName,
+        email: email,
+        company: company || null,
+        projectDescription: description,
+        selectedRequirements: requirements,
+        estimatedBudget: budget,
+        expectedTimeline: timeline,
+        deliveryStatus: "backend_not_connected"
+      };
+
+      window.__lastServiceInquiry = payload;
+      document.dispatchEvent(new CustomEvent("service:inquiry", { detail: payload }));
+
+      setTimeout(function () {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+        }
+
+        if (statusBox) {
+          var mailSubject = encodeURIComponent("[" + referenceId + "] " + serviceTitle + " — Project Inquiry");
+          var mailBody = encodeURIComponent(
+            "Reference ID: " + referenceId + "\n" +
+            "Service: " + serviceTitle + "\n" +
+            "Name: " + fullName + "\n" +
+            "Email: " + email + "\n" +
+            (company ? "Company / Brand: " + company + "\n" : "") +
+            "Requirements: " + (requirements.length ? requirements.join(", ") : "Not specified") + "\n" +
+            "Estimated Budget: " + budget + "\n" +
+            "Expected Timeline: " + timeline + "\n\n" +
+            "Project Description:\n" + description
+          );
+
+          statusBox.hidden = false;
+          statusBox.innerHTML =
+            '<p class="svc-status-eyebrow">Inquiry prepared — backend not yet connected</p>' +
+            '<h3>Reference ID: <span class="svc-status-ref">' + escapeHtml(referenceId) + '</span></h3>' +
+            '<p>Your inquiry for <strong>' + escapeHtml(serviceTitle) + '</strong> has been validated and structured, ' +
+            'but live backend submission is not connected yet — so this message has <strong>not</strong> been sent automatically.</p>' +
+            '<div class="svc-status-summary">' +
+              '<strong>Service:</strong> ' + escapeHtml(serviceTitle) + '<br/>' +
+              '<strong>From:</strong> ' + escapeHtml(fullName) + ' (' + escapeHtml(email) + ')' +
+              (company ? ' · ' + escapeHtml(company) : '') + '<br/>' +
+              '<strong>Requirements:</strong> ' + escapeHtml(requirements.length ? requirements.join(', ') : 'Not specified') + '<br/>' +
+              '<strong>Budget / Timeline:</strong> ' + escapeHtml(budget) + ' · ' + escapeHtml(timeline) +
+            '</div>' +
+            '<div class="svc-cta-actions">' +
+              '<a class="svc-btn-primary" href="mailto:anjanp93722@gmail.com?subject=' + mailSubject + '&body=' + mailBody + '">Open in Email App</a>' +
+            '</div>';
+
+          if (statusBox.scrollIntoView) {
+            statusBox.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+          }
+        }
+      }, 220);
+    });
+  }
+
+  function bindTransitions() {
+    document.querySelectorAll("[data-svc-close]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        var href = el.getAttribute("href") || "/#services-arc";
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        runCloseTransition(href);
+      });
+    });
+
+    // Smooth scroll to #project-inquiry when clicking "Start a conversation"
+    document.querySelectorAll('a[href="#project-inquiry"]').forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        var target = document.getElementById("project-inquiry");
+        if (!target) return;
+        e.preventDefault();
+        if (lenisInstance && !reduced) {
+          lenisInstance.scrollTo(target, { offset: -24 });
+        } else {
+          target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Overview cards -> detail pages with exact image continuity
+    document.querySelectorAll("[data-svc-open]").forEach(function (card) {
+      card.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        var href = card.getAttribute("href");
+        var slug = card.getAttribute("data-slug") || "";
+        var index = Number(card.getAttribute("data-index") || 0);
+        var media = card.querySelector(".svc-overview-media");
+        var img = card.querySelector("img");
+        if (!href || !media || !img || reduced || !window.gsap) return;
+
+        e.preventDefault();
+        var rect = media.getBoundingClientRect();
+        try {
+          sessionStorage.setItem(
+            TRANSITION_KEY,
+            JSON.stringify({
+              slug: slug,
+              image: img.getAttribute("src"),
+              activeIndex: index,
+              scrollY: 0,
+              rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+              ts: Date.now()
+            })
+          );
+        } catch (_) {}
+
+        var overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:all;overflow:hidden;";
+        var bg = document.createElement("div");
+        bg.style.cssText = "position:absolute;inset:0;background:#ffffff;transform:translate3d(100%,0,0);";
+        overlay.appendChild(bg);
+        var clone = document.createElement("div");
+        clone.style.cssText =
+          "position:fixed;left:" + rect.left + "px;top:" + rect.top + "px;width:" + rect.width +
+          "px;height:" + rect.height + "px;border-radius:10px;overflow:hidden;background:#0f0f12;";
+        var cImg = document.createElement("img");
+        cImg.src = img.getAttribute("src");
+        cImg.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+        clone.appendChild(cImg);
+        overlay.appendChild(clone);
+        document.body.appendChild(overlay);
+
+        var shell = document.querySelector(".svc-shell");
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var targetW = Math.min(vw * 0.92, 1248);
+        var targetH = Math.min(vh * 0.62, targetW * (9 / 16));
+        var tl = window.gsap.timeline({
+          onComplete: function () { window.location.assign(href); }
+        });
+        if (shell) tl.to(shell, { x: -vw * 0.06, opacity: 0.3, duration: 0.52, ease: "power3.inOut" }, 0);
+        tl.to(bg, { x: 0, duration: 0.5, ease: "power4.inOut" }, 0);
+        tl.to(clone, {
+          left: (vw - targetW) / 2,
+          top: Math.max(96, (vh - targetH) * 0.56),
+          width: targetW,
+          height: targetH,
+          borderRadius: 12,
+          duration: 0.56,
+          ease: "power4.inOut"
+        }, 0);
+      });
+    });
+  }
+
+  function boot() {
+    initScopedLenis();
+    playEnterAnimation();
+    setupScrollReveals();
+    bindTransitions();
+    bindInquiryForm();
+  }
+
+  window.addEventListener("pagehide", teardownLenis);
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) {
+      var shell = document.querySelector(".svc-shell");
+      if (shell && window.gsap) window.gsap.set(shell, { clearProps: "transform,opacity" });
+      initScopedLenis();
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
