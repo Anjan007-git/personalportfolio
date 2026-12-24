@@ -1,0 +1,68 @@
+{
+  "services": [
+    {
+      "id": "1",
+      "slug": "3d-web-development",
+      "title": "3D Web Development",
+      "subtitle": "Immersive three-dimensional web experiences using WebGL, Three.js, and custom shaders.",
+      "image": "/images/services/3d-web-dev.jpg",
+      "route": "/services/3d-web-development"
+    },
+    {
+      "id": "2",
+      "slug": "immersive-digital-experiences",
+      "title": "Immersive Digital Experiences",
+      "subtitle": "Interactive installations and web experiences that respond to user input in real-time.",
+      "image": "/images/services/immersive-digital.jpg",
+      "route": "/services/immersive-digital-experiences"
+    },
+    {
+      "id": "3",
+      "slug": "creative-frontend-engineering",
+      "title": "Creative Frontend Engineering",
+      "subtitle": "Pushing the boundaries of web UI/UX with custom interactions, animations, and performance optimization.",
+      "image": "/images/services/creative-frontend.jpg",
+      "route": "/services/creative-frontend-engineering"
+    },
+    {
+      "id": "4",
+      "slug": "ai-agent-systems",
+      "title": "AI Agent Systems",
+      "subtitle": "Custom AI-powered agents and workflows for business process automation and intelligent assistance.",
+      "image": "/images/services/ai-agent-systems.jpg",
+      "route": "/services/ai-agent-systems"
+    },
+    {
+      "id": "5",
+      "slug": "intelligent-workflow-automation",
+      "title": "Intelligent Workflow Automation",
+      "subtitle": "Automating complex business processes with smart routing, data transformation, and decision engines.",
+      "image": "/images/services/workflow-automation.jpg",
+      "route": "/services/intelligent-workflow-automation"
+    },
+    {
+      "id": "6",
+      "slug": "interactive-product-experiences",
+      "title": "Interactive Product Experiences",
+      "subtitle": "Product showcases and configurators that let users explore and interact with products in 3D.",
+      "image": "/images/services/interactive-product.jpg",
+      "route": "/services/interactive-product-experiences"
+    },
+    {
+      "id": "7",
+      "slug": "webgl-spatial-experiences",
+      "title": "WebGL Spatial Experiences",
+      "subtitle": "Spatial web applications with perspective correction, parallax, and three-dimensional data visualization.",
+      "image": "/images/services/webgl-spatial.jpg",
+      "route": "/services/webgl-spatial-experiences"
+    },
+    {
+      "id": "8",
+      "slug": "digital-experience-engineering",
+      "title": "Digital Experience Engineering",
+      "subtitle": "End-to-end digital experience design, development, and optimization across all touchpoints.",
+      "image": "/images/services/digital-experience.jpg",
+      "route": "/services/digital-experience-engineering"
+    }
+  ]
+}

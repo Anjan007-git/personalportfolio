@@ -1,0 +1,251 @@
+/* Strictly scoped styles for the homepage Services section (#services-arc).
+   Matches Selected Work typography (.text-h2), button treatment, white cursor, and spacing rhythm. */
+
+#services-arc {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-paper, #ffffff);
+  color: var(--color-ink, #0a0a0a);
+  padding-top: clamp(5rem, 10vw, 9rem);
+  padding-bottom: clamp(6rem, 12vw, 11rem);
+  margin-bottom: clamp(2rem, 5vw, 4.5rem);
+  overflow: hidden;
+}
+
+#services-arc .services-arc-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Matches Selected Work .text-h2 exactly */
+#services-arc .services-arc-heading {
+  margin: 0;
+  font-size: var(--fs-h2, clamp(2.5rem, 5.4vw, 4.5rem));
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--color-ink, #0a0a0a);
+}
+
+/* Matches Selected Work "All work" link treatment (border-y border-line, py-3.5) */
+#services-arc .services-arc-all-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 14rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--color-ink, #0a0a0a);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color 260ms ease;
+}
+
+#services-arc .services-arc-all-link:hover {
+  border-color: var(--color-ember, #e8363c);
+}
+
+#services-arc .services-arc-all-link svg {
+  flex-shrink: 0;
+  transition: transform 280ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+#services-arc .services-arc-all-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Right-aligned subtle progress rail & Prev/Next controls */
+#services-arc .services-arc-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.9rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+#services-arc .services-arc-rail {
+  position: relative;
+  width: clamp(4.5rem, 10vw, 7.5rem);
+  height: 1px;
+  background: rgba(10, 10, 10, 0.14);
+  overflow: hidden;
+}
+
+#services-arc .services-arc-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  transform-origin: left center;
+  transform: scaleX(0.08);
+  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#services-arc .services-arc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  background: #ffffff;
+  color: #0a0a0a;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+
+#services-arc .services-arc-btn:hover:not(:disabled) {
+  background: #0a0a0a;
+  color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+#services-arc .services-arc-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+#services-arc .services-arc-btn:focus-visible {
+  outline: 2px solid var(--color-ember, #e8363c);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  #services-arc {
+    padding-top: clamp(4rem, 10vw, 6rem);
+    padding-bottom: clamp(5rem, 12vw, 7.5rem);
+  }
+  #services-arc .services-arc-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  #services-arc .services-arc-all-link {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Full-bleed WebGL stage */
+#services-arc .arc-gallery-pane,
+#services-arc-canvas {
+  position: relative;
+  width: 100%;
+  height: clamp(27rem, 54svh, 38rem);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  background: transparent;
+}
+
+@media (max-width: 1023px) {
+  #services-arc .arc-gallery-pane,
+  #services-arc-canvas {
+    height: clamp(25rem, 52svh, 34rem);
+  }
+}
+
+@media (max-width: 639px) {
+  #services-arc .arc-gallery-pane,
+  #services-arc-canvas {
+    height: clamp(22rem, 54svh, 28rem);
+  }
+}
+
+#services-arc .arc-gallery-canvas,
+#services-arc-canvas canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Matches Selected Work's .cursor-disc[data-state=label] exactly:
+   White rounded pill, dark ink text, crisp 12px northeast arrow */
+#services-arc .arc-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: var(--color-ink, #0a0a0a);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+  box-shadow: 0 10px 26px -10px rgba(10, 10, 10, 0.28);
+}
+
+#services-arc .arc-cursor-arrow {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+  #services-arc .arc-cursor {
+    display: none !important;
+  }
+}
+
+#services-arc .arc-sr-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fallback only if WebGL2 fails */
+#services-arc-canvas .arc-fallback-list {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3rem) 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+#services-arc-canvas[data-webgl="1"] .arc-fallback-list {
+  display: none;
+}
+
+#services-arc-canvas .arc-fallback-list a {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  background: #ffffff;
+  color: #0a0a0a;
+  text-decoration: none;
+  font-size: 0.95rem;
+}

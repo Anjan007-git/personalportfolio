@@ -1,0 +1,889 @@
+/* Editorial light-theme stylesheet strictly scoped to /services and /services/*.
+   Matches the portfolio's existing Work pages (/work, /work/mediscan). */
+
+body.svc-page {
+  margin: 0;
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: var(--font-host-grotesk, var(--font-sans, "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.svc-page *,
+.svc-page *::before,
+.svc-page *::after {
+  box-sizing: border-box;
+}
+
+.svc-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.svc-wrap {
+  width: min(78rem, 92vw);
+  margin-inline: auto;
+}
+
+/* Header (used on /services overview page ONLY — removed on individual detail pages) */
+.svc-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+}
+
+.svc-head-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4.5rem;
+}
+
+.svc-brand {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+  color: #0a0a0a;
+}
+
+.svc-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 1.75rem);
+  font-size: 0.9375rem;
+}
+
+.svc-nav a {
+  text-decoration: none;
+  color: #5c5c5c;
+  transition: color 200ms ease;
+}
+
+.svc-nav a:hover,
+.svc-nav a[aria-current="page"] {
+  color: #0a0a0a;
+}
+
+.svc-page a.svc-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.4rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.16);
+  background: #ffffff;
+  color: #0a0a0a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.svc-page a.svc-close-btn:hover {
+  background: #0a0a0a;
+  color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+/* Main transition shell */
+.svc-shell {
+  min-height: 100svh;
+  will-change: transform, opacity;
+}
+
+/* Minimal top back-pill row on detail pages (matches /work/mediscan — NO navbar) */
+.svc-detail-top {
+  padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.svc-page a.svc-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 2.5rem;
+  padding: 0 1.05rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  background: #ffffff;
+  color: #0a0a0a;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.svc-page a.svc-back-pill:hover {
+  background: #0a0a0a;
+  color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.svc-page a.svc-back-pill svg {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.svc-page a.svc-back-pill:hover svg {
+  transform: translateX(-2px);
+}
+
+.svc-page a.svc-top-text-link {
+  font-size: 0.9375rem;
+  color: #5c5c5c;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.svc-page a.svc-top-text-link:hover {
+  color: #0a0a0a;
+}
+
+/* Editorial Hero (detail pages) */
+.svc-hero {
+  padding-top: clamp(1rem, 2.5vw, 2.25rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.svc-discipline {
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5c5c5c;
+}
+
+.svc-title {
+  margin: 0;
+  font-size: clamp(2.65rem, 6.4vw, 5.5rem);
+  line-height: 0.96;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  color: #0a0a0a;
+  max-width: 14ch;
+}
+
+.svc-lede {
+  margin: 1.5rem 0 0;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.48;
+  font-weight: 400;
+  color: #5c5c5c;
+  max-width: 52ch;
+}
+
+.svc-hero-media {
+  margin: clamp(2.25rem, 4.8vw, 3.75rem) 0 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 68svh;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f0f12;
+}
+
+.svc-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* Editorial Asymmetric Rows (matching work/mediscan.html) */
+.svc-editorial {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+}
+
+.svc-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  padding-top: clamp(2.5rem, 5vw, 4.25rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+@media (min-width: 900px) {
+  .svc-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+}
+
+.svc-row-label {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #0a0a0a;
+}
+
+@media (min-width: 900px) {
+  .svc-row-label-wrap {
+    position: sticky;
+    top: 3rem;
+    align-self: start;
+  }
+}
+
+.svc-prose {
+  max-width: 60ch;
+}
+
+.svc-prose p {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.65;
+  color: #2c2c30;
+}
+
+.svc-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.svc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 62ch;
+}
+
+.svc-list li {
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  padding: 1.15rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.svc-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.svc-list li strong {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #0a0a0a;
+}
+
+.svc-list li span {
+  font-size: 0.96875rem;
+  line-height: 1.55;
+  color: #5c5c5c;
+}
+
+/* Relevant Work links */
+.svc-work-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .svc-work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.svc-page a.svc-work-item {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  text-decoration: none;
+  color: #0a0a0a;
+  transition: border-color 220ms ease;
+}
+
+.svc-page a.svc-work-item:hover {
+  border-color: #e8363c;
+}
+
+.svc-work-item-title {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #0a0a0a;
+}
+
+.svc-work-item-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #5c5c5c;
+}
+
+.svc-work-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: #0a0a0a;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: background-color 220ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.svc-work-item:hover .svc-work-arrow,
+.svc-overview-card:hover .svc-work-arrow {
+  background: #e8363c;
+  transform: translate(2px, -2px);
+}
+
+/* Contact CTA band */
+.svc-cta {
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  padding: clamp(3rem, 6vw, 5rem) 0;
+  background: #fafafa;
+}
+
+.svc-cta-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+@media (min-width: 820px) {
+  .svc-cta-inner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.svc-cta h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  color: #0a0a0a;
+}
+
+.svc-cta p {
+  margin: 0.85rem 0 0;
+  color: #5c5c5c;
+  max-width: 44ch;
+}
+
+.svc-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* High-specificity button styles matching portfolio buttons (fixes invisible text bug!) */
+.svc-page a.svc-btn-primary,
+.svc-page button.svc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid #0a0a0a;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, opacity 200ms ease;
+}
+
+.svc-page a.svc-btn-primary:hover,
+.svc-page button.svc-btn-primary:hover:not(:disabled) {
+  background-color: #e8363c;
+  border-color: #e8363c;
+  color: #ffffff;
+}
+
+.svc-page button.svc-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.svc-page a.svc-btn-primary:focus-visible,
+.svc-page button.svc-btn-primary:focus-visible,
+.svc-page a.svc-btn-secondary:focus-visible {
+  outline: 2px solid #e8363c;
+  outline-offset: 2px;
+}
+
+.svc-page a.svc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.18);
+  background-color: #ffffff;
+  color: #0a0a0a;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.svc-page a.svc-btn-secondary:hover {
+  border-color: #0a0a0a;
+  background-color: #f4f4f5;
+  color: #0a0a0a;
+}
+
+/* Shared Project Inquiry Form */
+.svc-inquiry {
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  padding: clamp(3.5rem, 7vw, 6rem) 0;
+  background: #ffffff;
+}
+
+.svc-inquiry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+@media (min-width: 900px) {
+  .svc-inquiry-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+}
+
+.svc-inquiry-meta h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.04;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: #0a0a0a;
+}
+
+.svc-inquiry-meta p {
+  margin: 1rem 0 0;
+  color: #5c5c5c;
+  max-width: 34ch;
+  font-size: 0.98rem;
+}
+
+.svc-inquiry-badge {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.12);
+  background: #fafafa;
+  font-size: 0.875rem;
+  color: #0a0a0a;
+}
+
+.svc-inquiry-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e8363c;
+}
+
+.svc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.svc-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .svc-form-row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.svc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.svc-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0a0a0a;
+}
+
+.svc-label-opt {
+  font-weight: 400;
+  color: #5c5c5c;
+}
+
+.svc-input,
+.svc-textarea,
+.svc-select {
+  width: 100%;
+  border: 1px solid rgba(10, 10, 10, 0.16);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: inherit;
+  font-size: 0.96875rem;
+  padding: 0.8rem 0.95rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.svc-textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.svc-input:focus,
+.svc-textarea:focus,
+.svc-select:focus {
+  outline: none;
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.06);
+}
+
+.svc-input[aria-invalid="true"],
+.svc-textarea[aria-invalid="true"] {
+  border-color: #e8363c;
+}
+
+.svc-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #b0222c;
+  min-height: 1em;
+}
+
+.svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.svc-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.svc-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.svc-chip span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.15);
+  background: #ffffff;
+  color: #0a0a0a;
+  font-size: 0.875rem;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.svc-chip input:checked + span {
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.svc-chip input:focus-visible + span {
+  outline: 2px solid #e8363c;
+  outline-offset: 2px;
+}
+
+.svc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.35rem;
+}
+
+.svc-form-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #5c5c5c;
+}
+
+/* Honest status panel after validation / payload preparation */
+.svc-status {
+  margin-top: 0.5rem;
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  border-radius: 12px;
+  background: #fafafa;
+  padding: 1.5rem;
+  color: #0a0a0a;
+}
+
+.svc-status[hidden] {
+  display: none;
+}
+
+.svc-status-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b0222c;
+}
+
+.svc-status h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.svc-status p {
+  margin: 0 0 0.85rem;
+  font-size: 0.9375rem;
+  color: #3f3f46;
+}
+
+.svc-status-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.12);
+  color: #0a0a0a;
+}
+
+.svc-status-summary {
+  margin: 1rem 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.1);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #27272a;
+}
+
+/* Prev / Next Service Navigation */
+.svc-sibling-nav {
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+}
+
+.svc-sibling-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .svc-sibling-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.svc-page a.svc-sibling-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-decoration: none;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  color: #0a0a0a;
+  transition: border-color 220ms ease;
+}
+
+.svc-page a.svc-sibling-link:hover {
+  border-color: #e8363c;
+}
+
+.svc-sibling-link--next {
+  text-align: right;
+}
+
+.svc-sibling-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5c5c5c;
+}
+
+.svc-sibling-title {
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #0a0a0a;
+}
+
+/* Services Overview Grid (/services) */
+.svc-overview-hero {
+  padding-top: clamp(3.5rem, 8vw, 7rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+}
+
+.svc-overview-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .svc-overview-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.svc-overview-grid {
+  list-style: none;
+  margin: 0;
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(4rem, 9vw, 7.5rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.25rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.25rem);
+}
+
+@media (min-width: 768px) {
+  .svc-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.svc-page a.svc-overview-card {
+  display: block;
+  text-decoration: none;
+  color: #0a0a0a;
+}
+
+.svc-overview-media {
+  position: relative;
+  aspect-ratio: 148 / 100;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #141417;
+}
+
+.svc-overview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.svc-overview-card:hover .svc-overview-media img {
+  transform: scale(1.035);
+}
+
+.svc-overview-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0 0;
+}
+
+.svc-overview-body h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #0a0a0a;
+}
+
+.svc-overview-body p {
+  margin: 0.45rem 0 0;
+  font-size: 0.96875rem;
+  line-height: 1.5;
+  color: #5c5c5c;
+  max-width: 44ch;
+}
+
+/* Minimal Footer */
+.svc-foot {
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  padding: 1.75rem 0;
+  font-size: 0.875rem;
+  color: #5c5c5c;
+}
+
+.svc-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.svc-foot a {
+  color: #5c5c5c;
+  text-decoration: none;
+}
+
+.svc-foot a:hover {
+  color: #0a0a0a;
+}
+
+@media (max-width: 639px) {
+  .svc-nav a:not(.svc-close-btn) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-overview-media img,
+  .svc-work-arrow,
+  .svc-back-pill svg {
+    transition: none;
+  }
+}
