@@ -47,10 +47,12 @@
     section.setAttribute('aria-label', 'Services');
     section.className = 'tone-paper services-arc-section';
 
+    var stage = document.createElement('div');
+    stage.className = 'services-arc-stage';
+
     var wrap = document.createElement('div');
     wrap.className = 'wrap';
 
-    // Clean minimal heading: ONLY "Services" + right-aligned "View All Services ↗"
     var header = document.createElement('div');
     header.className = 'services-arc-header';
 
@@ -80,7 +82,7 @@
       '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5"/></svg></button>';
     wrap.appendChild(controlsRow);
 
-    section.appendChild(wrap);
+    stage.appendChild(wrap);
 
     var pane = document.createElement('div');
     pane.id = 'services-arc-canvas';
@@ -99,13 +101,8 @@
     canvas.setAttribute('aria-hidden', 'true');
     pane.appendChild(canvas);
 
-    var cursor = document.createElement('div');
-    cursor.setAttribute('data-cursor', '');
-    cursor.setAttribute('aria-hidden', 'true');
-    cursor.className = 'arc-cursor';
-    pane.appendChild(cursor);
-
-    section.appendChild(pane);
+    stage.appendChild(pane);
+    section.appendChild(stage);
     return section;
   }
 

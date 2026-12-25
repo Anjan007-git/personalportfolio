@@ -1,4 +1,12 @@
 {
+  "categories": [
+    "All",
+    "Development",
+    "AI & Automation",
+    "Marketing & Growth",
+    "E-commerce & Integrations",
+    "Maintenance & Support"
+  ],
   "services": [
     {
       "id": "1",
@@ -6,7 +14,10 @@
       "title": "3D Web Development",
       "subtitle": "Immersive three-dimensional web experiences using WebGL, Three.js, and custom shaders.",
       "image": "/images/services/3d-web-dev.jpg",
-      "route": "/services/3d-web-development"
+      "route": "/services/3d-web-development",
+      "categories": [
+        "Development"
+      ]
     },
     {
       "id": "2",
@@ -14,7 +25,10 @@
       "title": "Immersive Digital Experiences",
       "subtitle": "Interactive installations and web experiences that respond to user input in real-time.",
       "image": "/images/services/immersive-digital.jpg",
-      "route": "/services/immersive-digital-experiences"
+      "route": "/services/immersive-digital-experiences",
+      "categories": [
+        "Development"
+      ]
     },
     {
       "id": "3",
@@ -22,7 +36,10 @@
       "title": "Creative Frontend Engineering",
       "subtitle": "Pushing the boundaries of web UI/UX with custom interactions, animations, and performance optimization.",
       "image": "/images/services/creative-frontend.jpg",
-      "route": "/services/creative-frontend-engineering"
+      "route": "/services/creative-frontend-engineering",
+      "categories": [
+        "Development"
+      ]
     },
     {
       "id": "4",
@@ -30,7 +47,10 @@
       "title": "AI Agent Systems",
       "subtitle": "Custom AI-powered agents and workflows for business process automation and intelligent assistance.",
       "image": "/images/services/ai-agent-systems.jpg",
-      "route": "/services/ai-agent-systems"
+      "route": "/services/ai-agent-systems",
+      "categories": [
+        "AI & Automation"
+      ]
     },
     {
       "id": "5",
@@ -38,7 +58,10 @@
       "title": "Intelligent Workflow Automation",
       "subtitle": "Automating complex business processes with smart routing, data transformation, and decision engines.",
       "image": "/images/services/workflow-automation.jpg",
-      "route": "/services/intelligent-workflow-automation"
+      "route": "/services/intelligent-workflow-automation",
+      "categories": [
+        "AI & Automation"
+      ]
     },
     {
       "id": "6",
@@ -46,7 +69,10 @@
       "title": "Interactive Product Experiences",
       "subtitle": "Product showcases and configurators that let users explore and interact with products in 3D.",
       "image": "/images/services/interactive-product.jpg",
-      "route": "/services/interactive-product-experiences"
+      "route": "/services/interactive-product-experiences",
+      "categories": [
+        "Development"
+      ]
     },
     {
       "id": "7",
@@ -54,7 +80,10 @@
       "title": "WebGL Spatial Experiences",
       "subtitle": "Spatial web applications with perspective correction, parallax, and three-dimensional data visualization.",
       "image": "/images/services/webgl-spatial.jpg",
-      "route": "/services/webgl-spatial-experiences"
+      "route": "/services/webgl-spatial-experiences",
+      "categories": [
+        "Development"
+      ]
     },
     {
       "id": "8",
@@ -62,7 +91,122 @@
       "title": "Digital Experience Engineering",
       "subtitle": "End-to-end digital experience design, development, and optimization across all touchpoints.",
       "image": "/images/services/digital-experience.jpg",
-      "route": "/services/digital-experience-engineering"
+      "route": "/services/digital-experience-engineering",
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "9",
+      "slug": "professional-website-development",
+      "title": "Professional Website Development",
+      "subtitle": "Responsive, fast, and maintainable websites built around clear typography, structure, and business goals.",
+      "image": "/images/services/professional-website-dev.jpg",
+      "route": "/services/professional-website-development",
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "10",
+      "slug": "full-stack-web-development",
+      "title": "Full-Stack Web Development",
+      "subtitle": "End-to-end web applications combining responsive interfaces, reliable APIs, and structured data storage.",
+      "image": "/images/services/full-stack-web-dev.jpg",
+      "route": "/services/full-stack-web-development",
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "11",
+      "slug": "backend-engineering-development",
+      "title": "Backend Engineering & Development",
+      "subtitle": "Structured server-side systems, APIs, authentication, and database architectures built for clarity and stability.",
+      "image": "/images/services/backend-engineering.jpg",
+      "route": "/services/backend-engineering-development",
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "12",
+      "slug": "e-commerce-development",
+      "title": "E-commerce Development",
+      "subtitle": "Modern online storefronts with clear product presentation, smooth cart flows, and dependable checkout systems.",
+      "image": "/images/services/ecommerce-dev.jpg",
+      "route": "/services/e-commerce-development",
+      "categories": [
+        "E-commerce & Integrations",
+        "Development"
+      ]
+    },
+    {
+      "id": "13",
+      "slug": "payment-gateway-integration",
+      "title": "Payment Gateway Integration",
+      "subtitle": "Reliable integration of Razorpay, Stripe, and checkout workflows with signature verification and webhook handling.",
+      "image": "/images/services/payment-gateway.jpg",
+      "route": "/services/payment-gateway-integration",
+      "categories": [
+        "E-commerce & Integrations"
+      ]
+    },
+    {
+      "id": "14",
+      "slug": "api-third-party-integrations",
+      "title": "API & Third-Party Integrations",
+      "subtitle": "Connecting applications with external APIs, Google Workspace, AI providers, CRMs, and webhook-driven services.",
+      "image": "/images/services/api-integrations.jpg",
+      "route": "/services/api-third-party-integrations",
+      "categories": [
+        "E-commerce & Integrations",
+        "AI & Automation"
+      ]
+    },
+    {
+      "id": "15",
+      "slug": "digital-marketing-strategy",
+      "title": "Digital Marketing Strategy",
+      "subtitle": "Structured digital positioning, channel planning, and conversion-focused roadmaps grounded in clear audience intent.",
+      "image": "/images/services/digital-marketing.jpg",
+      "route": "/services/digital-marketing-strategy",
+      "categories": [
+        "Marketing & Growth"
+      ]
+    },
+    {
+      "id": "16",
+      "slug": "performance-marketing-advertising",
+      "title": "Performance Marketing & Advertising",
+      "subtitle": "Focused campaign setup, landing page alignment, and tracking infrastructure for paid acquisition channels.",
+      "image": "/images/services/performance-marketing.jpg",
+      "route": "/services/performance-marketing-advertising",
+      "categories": [
+        "Marketing & Growth"
+      ]
+    },
+    {
+      "id": "17",
+      "slug": "seo-website-growth-optimization",
+      "title": "SEO & Website Growth Optimization",
+      "subtitle": "Technical SEO audits, metadata structure, Core Web Vitals improvements, and search-friendly content architecture.",
+      "image": "/images/services/seo-growth.jpg",
+      "route": "/services/seo-website-growth-optimization",
+      "categories": [
+        "Marketing & Growth"
+      ]
+    },
+    {
+      "id": "18",
+      "slug": "website-maintenance-technical-support",
+      "title": "Website Maintenance & Technical Support",
+      "subtitle": "Ongoing bug fixes, dependency updates, performance checks, and dependable technical care for live websites.",
+      "image": "/images/services/website-maintenance.jpg",
+      "route": "/services/website-maintenance-technical-support",
+      "categories": [
+        "Maintenance & Support"
+      ]
     }
   ]
 }

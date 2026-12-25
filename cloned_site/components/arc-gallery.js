@@ -1,14 +1,11 @@
 /**
- * ArcGallery — Performance-tuned, finite WebGL2 Services carousel.
- * Fixes:
- *  - Exact Selected Work hover cursor style: white pill, dark ink "VIEW SERVICE" + arrow
- *  - Single RAF loop (no competing gsap.quickTo on every pointermove)
- *  - Cached paneRect on resize/scroll (zero layout thrashing inside pointermove)
- *  - Capture-phase wheel handling so homepage Lenis cannot skip past #services-arc
- *  - Gesture-tail lock so one wheel/trackpad gesture advances exactly 1 service
- *  - Natural scroll release at index 0 (up) and index 7 (down)
- *  - Exact selected-image Thomas Monavon-inspired lateral opening/closing transition
- *  - Full prefers-reduced-motion & touch-device support
+ * ArcGallery — Smooth, continuous sticky-scroll WebGL2 Services showcase.
+ * - Zero wheel hijacking (works harmoniously with homepage Lenis / native scroll!)
+ * - 3 prominent cards visible across desktop viewport (original ArcGallery presence)
+ * - Continuous exponential damping inside a single WebGL2 RAF loop (zero stutter/jump)
+ * - Zero red numbering; exact Selected Work white "VIEW SERVICE" cursor pill
+ * - Exact-image lateral GSAP opening/closing transitions via sessionStorage
+ * - First 8 curated services on homepage; all 18 services live on /services
  */
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -27,7 +24,7 @@ uniform float uReveal;
 out vec2 vUv;
 out float vBack;
 void main() {
-  vec2 p = uCenter + aPos * uSize + vec2(0.0, (1.0 - uReveal) * uSize.y * 0.22);
+  vec2 p = uCenter + aPos * uSize + vec2(0.0, (1.0 - uReveal) * uSize.y * 0.2);
   float nx = p.x / (uView.x * 0.5);
   float g = exp(-pow(nx / 0.5, 2.0));
   float z = uBend * uDist * (0.2 * g - 0.1);
@@ -55,7 +52,7 @@ out vec4 o;
 vec2 photoUv(vec2 local) {
   float rect = uImg.z / uImg.w;
   vec2 fit = rect > uPhotoAspect ? vec2(1.0, uPhotoAspect / rect) : vec2(rect / uPhotoAspect, 1.0);
-  fit /= 1.38;
+  fit /= 1.32;
   return (local - 0.5) * fit + 0.5 + vec2(uPar * (1.0 - fit.x) * 0.5, 0.0);
 }
 
@@ -70,8 +67,8 @@ void main() {
   if (abs(uSplit) > 0.0006) {
     float tr = texture(uText, vUv + split).a;
     float tb = texture(uText, vUv - split).a;
-    float fringeR = max(0.0, tr - tc.a) * 0.4;
-    float fringeB = max(0.0, tb - tc.a) * 0.4;
+    float fringeR = max(0.0, tr - tc.a) * 0.36;
+    float fringeB = max(0.0, tb - tc.a) * 0.36;
     float a = clamp(tc.a + fringeR + fringeB, 0.0, 1.0);
     text = vec4(tc.rgb + vec3(0.91, 0.21, 0.23) * fringeR + vec3(0.18, 0.35, 0.85) * fringeB, a);
   }
@@ -84,16 +81,15 @@ void main() {
   vec2 local = (px - uImg.xy) / uImg.zw;
   vec2 puv = photoUv(local);
   vec3 photo = vec3(
-    texture(uPhoto, puv + split * 1.1).r,
+    texture(uPhoto, puv + split).r,
     texture(uPhoto, puv).g,
-    texture(uPhoto, puv - split * 1.1).b
+    texture(uPhoto, puv - split).b
   );
 
   photo = mix(photo, vec3(0.96, 0.96, 0.97), vBack * 0.14);
-  vec4 fadedText = text * (1.0 - vBack * 0.26);
-
+  vec4 fadedText = text * (1.0 - vBack * 0.24);
   float border = smoothstep(-1.5, -0.25, d) * inside;
-  photo = mix(photo, photo * 0.92, border * 0.42);
+  photo = mix(photo, photo * 0.92, border * 0.4);
 
   vec4 col = vec4(photo, 1.0) * inside + fadedText * (1.0 - inside);
   o = col * shown;
@@ -161,9 +157,6 @@ function removeTransitionOverlay() {
 
 let transitioning = false;
 
-/**
- * Reliable, aspect-ratio-safe lateral shared-image transition using the exact clicked service image.
- */
 function runOpenTransition(item, rect, activeIndex) {
   if (!item || !item.href || transitioning) return;
   transitioning = true;
@@ -178,7 +171,6 @@ function runOpenTransition(item, rect, activeIndex) {
     rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
     ts: Date.now(),
   };
-
   try {
     sessionStorage.setItem(TRANSITION_KEY, JSON.stringify(payload));
   } catch (_) {}
@@ -196,7 +188,6 @@ function runOpenTransition(item, rect, activeIndex) {
 
   removeTransitionOverlay();
 
-  // Preload exact image so there is zero blank frame or flash
   const overlay = document.createElement("div");
   overlay.setAttribute("data-svc-transition-overlay", "");
   overlay.style.cssText =
@@ -238,9 +229,9 @@ function runOpenTransition(item, rect, activeIndex) {
       },
     });
     if (shell) {
-      tl.to(shell, { x: -Math.min(96, vw * 0.08), opacity: 0.28, duration: 0.58, ease: "power3.inOut" }, 0);
+      tl.to(shell, { x: -Math.min(96, vw * 0.08), opacity: 0.28, duration: 0.54, ease: "power3.inOut" }, 0);
     }
-    tl.to(backdrop, { x: 0, duration: 0.56, ease: "power4.inOut" }, 0);
+    tl.to(backdrop, { x: 0, duration: 0.52, ease: "power4.inOut" }, 0);
     tl.to(
       imgWrap,
       {
@@ -249,26 +240,19 @@ function runOpenTransition(item, rect, activeIndex) {
         width: targetW,
         height: targetH,
         borderRadius: 12,
-        duration: 0.62,
+        duration: 0.58,
         ease: "power4.inOut",
       },
       0,
     );
-    tl.to(img, { scale: 1.0, duration: 0.62, ease: "power4.inOut" }, 0);
+    tl.to(img, { scale: 1.0, duration: 0.58, ease: "power4.inOut" }, 0);
   };
 
-  if (img.complete && img.naturalWidth) {
-    go();
-  } else {
-    const timer = setTimeout(go, 80);
-    img.addEventListener("load", () => {
-      clearTimeout(timer);
-      go();
-    }, { once: true });
-    img.addEventListener("error", () => {
-      clearTimeout(timer);
-      go();
-    }, { once: true });
+  if (img.complete && img.naturalWidth) go();
+  else {
+    const t = setTimeout(go, 70);
+    img.addEventListener("load", () => { clearTimeout(t); go(); }, { once: true });
+    img.addEventListener("error", () => { clearTimeout(t); go(); }, { once: true });
   }
 }
 
@@ -285,32 +269,16 @@ function consumeReturnState(gallery) {
   if (!ret) return;
 
   const idx = clamp(Number(ret.activeIndex) || 0, 0, gallery.maxIndex);
-  gallery.setActiveImmediate(idx);
-
-  const section = gallery.pane.closest("#services-arc");
+  gallery.setImmediate(idx);
   if (Number.isFinite(ret.scrollY) && ret.scrollY > 0) {
     window.scrollTo({ top: ret.scrollY, behavior: "auto" });
-  } else if (section) {
-    section.scrollIntoView({ behavior: "auto", block: "center" });
-  }
-
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const gsap = getGsap();
-  if (!reduced && gsap) {
-    const shell = document.getElementById("site-shell") || document.querySelector("main");
-    if (shell) {
-      gsap.fromTo(
-        shell,
-        { x: -Math.min(56, window.innerWidth * 0.045), opacity: 0.72 },
-        { x: 0, opacity: 1, duration: 0.52, ease: "power3.out", clearProps: "transform,opacity" },
-      );
-    }
   }
 }
 
 export class ArcGallery {
   constructor(pane, items, opts = {}) {
     this.pane = typeof pane === "string" ? document.querySelector(pane) : pane;
+    this.section = this.pane ? this.pane.closest("#services-arc") : null;
     this.items = (items || []).map((it) => ({
       slug: it.slug,
       image: it.image,
@@ -326,12 +294,13 @@ export class ArcGallery {
     this.raf = 0;
     this.timer = 0;
     this.activeIndex = 0;
-    this.pos = { x: 0 };
+    this.pos = 0;
+    this.target = 0;
     this.bend = { x: 0, v: 0 };
     this.drag = { down: false, x: 0, t: 0, v: 0, moved: 0, id: -1 };
-    // Smooth cursor state updated directly inside the single RAF loop
     this.ptr = { lx: 0, ly: 0, cx: 0, cy: 0, tx: 0, ty: 0, inside: false, on: 0, onGoal: 0 };
     this.hovered = -1;
+    this.prevHovered = -1;
     this.hits = [];
     this.size = { w: 0, h: 0, img: 0, top: 0, name: 0, cap: 0, wrap: 0 };
     this.gap = 28;
@@ -339,13 +308,15 @@ export class ArcGallery {
     this.H = 0;
     this.dpr = 1;
     this.paneRect = null;
-    this.wheelLock = false;
-    this.wheelIdleTimer = 0;
-    this.wheelUnlockTimer = 0;
-    this.wheelAccum = 0;
+    this.sectionTop = 0;
+    this.sectionScrollable = 1;
+    this.progressBar = null;
+    this.prevBtn = null;
+    this.nextBtn = null;
     this.cleanups = [];
     this.isCoarse = window.matchMedia("(pointer: coarse)").matches;
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.isMobile = window.innerWidth < 768;
   }
 
   get maxIndex() {
@@ -354,62 +325,95 @@ export class ArcGallery {
 
   refreshRect() {
     if (this.pane) this.paneRect = this.pane.getBoundingClientRect();
+    if (this.section) {
+      const r = this.section.getBoundingClientRect();
+      this.sectionTop = r.top + window.scrollY;
+      this.sectionScrollable = Math.max(1, this.section.offsetHeight - window.innerHeight);
+    }
   }
 
-  setActiveImmediate(index) {
-    const clamped = clamp(index, 0, this.maxIndex);
-    this.activeIndex = clamped;
-    this.pos.x = clamped;
-    this.updateProgressUI();
+  setImmediate(idx) {
+    const c = clamp(idx, 0, this.maxIndex);
+    this.activeIndex = c;
+    this.pos = c;
+    this.target = c;
+    this.updateUI();
     if (this._wake) this._wake();
   }
 
-  goTo(index, duration = 0.62) {
-    const clamped = clamp(index, 0, this.maxIndex);
-    this.activeIndex = clamped;
-    this.updateProgressUI();
+  /**
+   * Uses cached sectionTop/sectionScrollable so sticky scrolling stays 100% smooth
+   * and continuous with zero layout thrashing or wheel hijacking.
+   */
+  syncFromScroll() {
+    if (this.isMobile || this.drag.down || !this.section) return;
+    if (this.sectionScrollable <= 1) this.refreshRect();
+    const p = clamp((window.scrollY - this.sectionTop) / this.sectionScrollable, 0, 1);
+    this.target = p * this.maxIndex;
+    this.activeIndex = Math.round(this.target);
+    this.updateUI();
+    if (this._wake) this._wake();
+  }
 
-    const gsap = getGsap();
-    if (this.reduced || !gsap) {
-      this.pos.x = clamped;
-      if (this._wake) this._wake();
-      return;
-    }
-
-    gsap.killTweensOf(this.pos);
-    gsap.to(this.pos, {
-      x: clamped,
-      duration,
-      ease: "power3.out",
-      onUpdate: () => {
+  scrollToIndex(idx) {
+    const c = clamp(idx, 0, this.maxIndex);
+    this.activeIndex = c;
+    this.target = c;
+    if (!this.isMobile && this.section) {
+      this.refreshRect();
+      if (this.sectionScrollable > 1) {
+        const y = this.sectionTop + (c / Math.max(1, this.maxIndex)) * this.sectionScrollable;
+        window.scrollTo({ top: y, behavior: this.reduced ? "auto" : "smooth" });
+        this.updateUI();
         if (this._wake) this._wake();
-      },
-    });
+        return;
+      }
+    }
+    if (this.reduced) this.pos = c;
+    this.updateUI();
     if (this._wake) this._wake();
   }
 
   step(dir) {
-    this.goTo(this.activeIndex + dir);
+    this.scrollToIndex(this.activeIndex + dir);
   }
 
-  updateProgressUI() {
-    const section = this.pane ? this.pane.closest("#services-arc") : null;
-    if (!section) return;
-    const bar = section.querySelector("[data-arc-progress]");
-    if (bar) {
-      const pct = this.maxIndex > 0 ? this.activeIndex / this.maxIndex : 1;
-      bar.style.transform = `scaleX(${clamp(pct, 0.04, 1).toFixed(4)})`;
+  /**
+   * Drives the site's REAL global Selected Work cursor (.cursor-root > .cursor-disc)
+   * with zero duplicate cursor elements and zero blank circles.
+   */
+  syncGlobalCursor(active) {
+    if (this.isCoarse || !this.el) return;
+    if (active) {
+      if (this.el.getAttribute("data-cursor") !== "VIEW SERVICE") {
+        this.el.setAttribute("data-cursor", "VIEW SERVICE");
+        this.el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+      }
+    } else if (this.el.hasAttribute("data-cursor")) {
+      this.el.removeAttribute("data-cursor");
+      this.el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     }
-    const prevBtn = section.querySelector("[data-arc-prev]");
-    const nextBtn = section.querySelector("[data-arc-next]");
-    if (prevBtn) prevBtn.disabled = this.activeIndex <= 0;
-    if (nextBtn) nextBtn.disabled = this.activeIndex >= this.maxIndex;
+  }
+
+  updateUI() {
+    if (this.progressBar) {
+      const pct = this.maxIndex > 0 ? this.target / this.maxIndex : 1;
+      this.progressBar.style.transform = `scaleX(${clamp(pct, 0.04, 1).toFixed(4)})`;
+    }
+    if (this.prevBtn) this.prevBtn.disabled = this.activeIndex <= 0;
+    if (this.nextBtn) this.nextBtn.disabled = this.activeIndex >= this.maxIndex;
   }
 
   init() {
     if (!this.pane || !this.items.length) return this;
     const pane = this.pane;
     const n = this.items.length;
+
+    if (this.section) {
+      this.progressBar = this.section.querySelector("[data-arc-progress]");
+      this.prevBtn = this.section.querySelector("[data-arc-prev]");
+      this.nextBtn = this.section.querySelector("[data-arc-next]");
+    }
 
     let el = pane.querySelector("canvas.arc-gallery-canvas");
     if (!el) {
@@ -420,20 +424,10 @@ export class ArcGallery {
     }
     this.el = el;
 
-    // White pill cursor matching Selected Work's .cursor-disc[data-state=label]
-    let dot = pane.querySelector("[data-cursor]");
-    if (!dot) {
-      dot = document.createElement("div");
-      dot.setAttribute("data-cursor", "");
-      dot.setAttribute("aria-hidden", "true");
-      dot.className = "arc-cursor";
-      pane.appendChild(dot);
-    }
-    dot.innerHTML =
-      '<svg class="arc-cursor-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg>' +
-      "<span>VIEW SERVICE</span>";
-    this.dot = dot;
+    // Remove any duplicate local .arc-cursor — we reuse the REAL global Selected Work cursor!
+    pane.querySelectorAll(".arc-cursor, [data-cursor]").forEach((n) => {
+      if (n !== el) n.remove();
+    });
 
     let srList = pane.querySelector(".arc-sr-list");
     if (!srList) {
@@ -472,8 +466,8 @@ export class ArcGallery {
       return this;
     }
 
-    const SX = 40;
-    const SY = 5;
+    const SX = 32;
+    const SY = 4;
     const verts = [];
     for (let j = 0; j <= SY; j++) {
       for (let i = 0; i <= SX; i++) verts.push(i / SX - 0.5, j / SY - 0.5);
@@ -538,7 +532,7 @@ export class ArcGallery {
       if (photoUploaded[i] && ready && !force) return;
       const source = ready
         ? img
-        : makePlaceholderCanvas(this.size.w || 400, this.size.h || 320, this.size.top || 28, this.size.img || 260, this.dpr || 1);
+        : makePlaceholderCanvas(this.size.w || 420, this.size.h || 360, this.size.top || 30, this.size.img || 280, this.dpr || 1);
       gl.bindTexture(gl.TEXTURE_2D, photos[i]);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -601,7 +595,9 @@ export class ArcGallery {
 
     const paintAll = () => this.items.forEach((_, i) => paint(i));
 
+    // Prominent 3-card composition matching the original ArcGallery proportions
     const layout = () => {
+      this.isMobile = window.innerWidth < 768;
       this.refreshRect();
       this.W = pane.clientWidth || Math.round(this.paneRect?.width || 0);
       this.H = pane.clientHeight || Math.round(this.paneRect?.height || 0);
@@ -614,24 +610,26 @@ export class ArcGallery {
       const phone = W < 640;
       const upright = !phone && W < 1024 && H > W;
       const ratio = this.opts.ratio;
+      // On desktop, size so 3 prominent cards fill the viewport cleanly with spacious gaps
+      const maxHWidth = (H * 0.88) / (0.044 * 1.65 + 1 / ratio + 0.03 * 3.8);
       const w = phone
-        ? Math.min(W * 0.84, 390)
+        ? Math.min(W * 0.84, 380)
         : upright
-          ? Math.min(W * 0.64, 540)
-          : Math.min(W * 0.35, 580, (H * 0.76) / (0.048 * 1.7 + 1 / ratio + 0.032 * 4.4));
-      const name = Math.max(w * 0.048, 16);
-      const cap = Math.max(w * 0.032, 13);
-      const wrap = phone ? w * 0.94 : w * 0.86;
-      const top = name * 1.7;
+          ? Math.min(W * 0.62, 540, maxHWidth)
+          : Math.min(W * 0.31, 560, maxHWidth);
+      const name = Math.max(w * 0.044, 16);
+      const cap = Math.max(w * 0.03, 13);
+      const wrap = phone ? w * 0.94 : w * 0.88;
+      const top = name * 1.65;
       const img = w / ratio;
-      this.size = { w, h: top + img + cap * (1.05 + 1.38 * 2.7), img, top, name, cap, wrap };
+      this.size = { w, h: top + img + cap * (1.05 + 1.38 * 2.5), img, top, name, cap, wrap };
       this.gap = phone ? 18 : upright ? 22 : 28;
       paintAll();
       this.items.forEach((_, i) => uploadPhoto(i, false));
     };
 
     let then = performance.now();
-    let prevPosX = this.pos.x;
+    let prevPos = this.pos;
 
     const frame = (now) => {
       if (this.disposed) return;
@@ -639,18 +637,34 @@ export class ArcGallery {
       then = now;
       const { curve, split, parallax, ratio, radius } = this.opts;
 
-      const stepPx = Math.max(1, this.size.w + this.gap);
-      const instVel = (this.pos.x - prevPosX) / dt;
-      prevPosX = this.pos.x;
+      // Zero-cost continuous sync directly from cached runway coordinates inside the single RAF loop
+      if (!this.isMobile && !this.drag.down && this.sectionScrollable > 1) {
+        const p = clamp((window.scrollY - this.sectionTop) / this.sectionScrollable, 0, 1);
+        this.target = p * this.maxIndex;
+        const idxNow = Math.round(this.target);
+        if (idxNow !== this.activeIndex) {
+          this.activeIndex = idxNow;
+          this.updateUI();
+        }
+      }
 
-      // Smooth velocity swell spring
-      const targetBend = this.reduced ? 0 : Math.min(1.15, Math.abs(instVel) * 0.44) * curve;
-      const bendAccel = 28 * (targetBend - this.bend.x) - 2 * Math.sqrt(28) * 0.84 * this.bend.v;
+      // Continuous exponential damping toward target (zero stutter, zero jumps)
+      if (!this.drag.down) {
+        const kPos = this.reduced ? 1 : 1 - Math.exp(-dt * 10);
+        this.pos += (this.target - this.pos) * kPos;
+      }
+
+      const stepPx = Math.max(1, this.size.w + this.gap);
+      const instVel = (this.pos - prevPos) / dt;
+      prevPos = this.pos;
+
+      // Velocity swell spring
+      const targetBend = this.reduced ? 0 : Math.min(1.1, Math.abs(instVel) * 0.4) * curve;
+      const bendAccel = 26 * (targetBend - this.bend.x) - 2 * Math.sqrt(26) * 0.86 * this.bend.v;
       this.bend.v += bendAccel * dt;
       this.bend.x += this.bend.v * dt;
-      const spl = this.reduced ? 0 : clamp(instVel * 0.0018, -0.006, 0.006) * split;
+      const spl = this.reduced ? 0 : clamp(instVel * 0.0015, -0.005, 0.005) * split;
 
-      // Clear & draw
       gl.viewport(0, 0, el.width, el.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -668,11 +682,12 @@ export class ArcGallery {
       gl.uniform4f(U.img, 0, this.size.top, this.size.w, this.size.img);
       gl.uniform1f(U.radius, radius);
 
-      const cy = this.H * 0.01;
+      const cy = 0;
       const phone = this.W < 640;
       const wrapPad = Math.max(20, (this.W - Math.min(this.W * 0.92, 1448)) * 0.5);
+      // Anchor flush-left at start, flowing cleanly through center to flush-right at end
       const maxShift = phone ? 0 : Math.max(0, this.W / 2 - wrapPad - this.size.w / 2);
-      const norm = this.maxIndex > 0 ? clamp(this.pos.x / this.maxIndex, 0, 1) : 0.5;
+      const norm = this.maxIndex > 0 ? clamp(this.pos / this.maxIndex, 0, 1) : 0.5;
       const anchorX = -maxShift * (1 - 2 * norm);
 
       this.hovered = -1;
@@ -681,9 +696,9 @@ export class ArcGallery {
       const since = this.reduced ? 99 : (performance.now() - this.born) / 1000;
 
       for (let i = 0; i < n; i++) {
-        const x = anchorX + (i - this.pos.x) * stepPx;
-        if (Math.abs(x) > this.W / 2 + this.size.w * 1.15) continue;
-        const t = clamp((since - 0.05 - ((x + this.W / 2) / Math.max(1, this.W)) * 0.34) / 0.85);
+        const x = anchorX + (i - this.pos) * stepPx;
+        if (Math.abs(x) > this.W / 2 + this.size.w * 1.2) continue;
+        const t = clamp((since - 0.04 - ((x + this.W / 2) / Math.max(1, this.W)) * 0.3) / 0.8);
         const rv = 1 - (1 - t) ** 3;
         if (rv <= 0) continue;
         gl.uniform1f(U.reveal, rv);
@@ -709,36 +724,21 @@ export class ArcGallery {
         }
       }
 
-      // Single-loop smooth white pill cursor tracking
-      let cursorMoving = false;
-      if (!this.isCoarse && dot) {
-        const k = 1 - Math.exp(-dt * 16);
-        this.ptr.cx += (this.ptr.lx - this.ptr.cx) * k;
-        this.ptr.cy += (this.ptr.ly - this.ptr.cy) * k;
-        this.ptr.onGoal = this.hovered >= 0 && !this.drag.down && !this.reduced ? 1 : 0;
-        const ok = 1 - Math.exp(-dt * 14);
-        this.ptr.on += (this.ptr.onGoal - this.ptr.on) * ok;
-        const scale = 0.8 + this.ptr.on * 0.2;
-        dot.style.transform = `translate3d(${this.ptr.cx.toFixed(1)}px, ${this.ptr.cy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-        dot.style.opacity = this.ptr.on.toFixed(3);
-        el.style.cursor = this.hovered >= 0 ? "none" : this.drag.down ? "grabbing" : "grab";
-        if (
-          Math.abs(this.ptr.lx - this.ptr.cx) + Math.abs(this.ptr.ly - this.ptr.cy) > 0.35 ||
-          Math.abs(this.ptr.onGoal - this.ptr.on) > 0.005
-        ) {
-          cursorMoving = true;
-        }
+      // Reuse the REAL global Selected Work cursor (zero duplicate, zero blank circle!)
+      const isHoveringCard = this.hovered >= 0 && !this.drag.down && this.ptr.inside;
+      if (this.hovered !== this.prevHovered) {
+        this.prevHovered = this.hovered;
+        this.syncGlobalCursor(isHoveringCard);
       }
+      el.style.cursor = this.drag.down ? "grabbing" : isHoveringCard ? "pointer" : "grab";
 
-      const gsap = getGsap();
       const moving =
-        (Number.isFinite(since) && since < 1.8) ||
-        Math.abs(instVel) > 1e-3 ||
-        Math.abs(this.bend.x) > 1e-3 ||
-        Math.abs(this.bend.v) > 1e-3 ||
-        this.drag.down ||
-        cursorMoving ||
-        (gsap && gsap.isTweening(this.pos));
+        (Number.isFinite(since) && since < 1.6) ||
+        Math.abs(this.target - this.pos) > 0.0005 ||
+        Math.abs(instVel) > 0.002 ||
+        Math.abs(this.bend.x) > 0.002 ||
+        Math.abs(this.bend.v) > 0.002 ||
+        this.drag.down;
 
       if (this.visible && moving) this.raf = requestAnimationFrame(frame);
       else this.running = false;
@@ -758,21 +758,20 @@ export class ArcGallery {
         if (this.visible) {
           this.refreshRect();
           if (!Number.isFinite(this.born)) this.born = performance.now();
+          this.syncFromScroll();
         }
         wake();
       },
-      { rootMargin: "140px" },
+      { rootMargin: "160px" },
     );
-    io.observe(pane);
+    io.observe(this.section || pane);
 
     layout();
-    this.updateProgressUI();
+    this.syncFromScroll();
+    this.updateUI();
 
     const loaders = pictures.map((img, i) => {
-      const fn = () => {
-        uploadPhoto(i, true);
-        wake();
-      };
+      const fn = () => { uploadPhoto(i, true); wake(); };
       img.addEventListener("load", fn);
       img.addEventListener("error", fn);
       return fn;
@@ -783,7 +782,7 @@ export class ArcGallery {
         this.born = performance.now();
         wake();
       }
-    }, 450);
+    }, 400);
 
     Promise.all([
       document.fonts ? document.fonts.ready : Promise.resolve(),
@@ -801,15 +800,15 @@ export class ArcGallery {
       clearTimeout(this.timer);
       this.timer = window.setTimeout(() => {
         layout();
+        this.syncFromScroll();
         wake();
       }, 60);
     });
     ro.observe(pane);
 
-    const onScrollCache = () => {
-      if (this.visible) this.refreshRect();
+    const onScroll = () => {
+      this.syncFromScroll();
     };
-    window.addEventListener("scroll", onScrollCache, { passive: true });
 
     const onMove = (e) => {
       if (e.pointerType === "touch" || this.isCoarse) return;
@@ -828,27 +827,24 @@ export class ArcGallery {
       this.ptr.inside = true;
       wake();
     };
-
     const onLeave = () => {
       this.ptr.inside = false;
-      this.ptr.onGoal = 0;
+      this.hovered = -1;
+      this.prevHovered = -1;
+      this.syncGlobalCursor(false);
       wake();
     };
-
     const onDown = (e) => {
       if (this.reduced || e.button !== 0) return;
-      const gsap = getGsap();
-      if (gsap) gsap.killTweensOf(this.pos);
       this.drag.down = true;
       this.drag.id = e.pointerId;
       this.drag.x = e.clientX;
       this.drag.t = performance.now();
       this.drag.v = 0;
       this.drag.moved = 0;
-      this.ptr.onGoal = 0;
+      this.syncGlobalCursor(false);
       wake();
     };
-
     const onDrag = (e) => {
       if (!this.drag.down || e.pointerId !== this.drag.id) return;
       const now = performance.now();
@@ -858,22 +854,23 @@ export class ArcGallery {
         try { pane.setPointerCapture(e.pointerId); } catch (_) {}
       }
       const step = Math.max(1, this.size.w + this.gap);
-      let next = this.pos.x - dx / step;
+      let next = this.pos - dx / step;
       if (next < 0) next *= 0.35;
       if (next > this.maxIndex) next = this.maxIndex + (next - this.maxIndex) * 0.35;
-      this.pos.x = next;
-      const v = -dx / step / Math.max(0.008, (now - this.drag.t) / 1000);
-      this.drag.v += (v - this.drag.v) * 0.35;
+      this.pos = next;
+      this.target = clamp(next, 0, this.maxIndex);
       this.drag.x = e.clientX;
       this.drag.t = now;
       wake();
     };
-
     const onUp = (e) => {
       if (!this.drag.down || e.pointerId !== this.drag.id) return;
       this.drag.down = false;
-      const projected = this.pos.x + clamp(this.drag.v * 0.18, -1.0, 1.0);
-      this.goTo(Math.round(projected), 0.56);
+      const nearest = Math.round(clamp(this.pos, 0, this.maxIndex));
+      this.activeIndex = nearest;
+      this.target = nearest;
+      this.updateUI();
+      wake();
     };
 
     const getPanelRect = (idxFound) => {
@@ -883,13 +880,12 @@ export class ArcGallery {
       const phone = this.W < 640;
       const wrapPad = Math.max(20, (this.W - Math.min(this.W * 0.92, 1448)) * 0.5);
       const maxShift = phone ? 0 : Math.max(0, this.W / 2 - wrapPad - this.size.w / 2);
-      const norm = this.maxIndex > 0 ? clamp(this.pos.x / this.maxIndex, 0, 1) : 0.5;
+      const norm = this.maxIndex > 0 ? clamp(this.pos / this.maxIndex, 0, 1) : 0.5;
       const anchorX = -maxShift * (1 - 2 * norm);
-      const xOff = hit ? hit.x : anchorX + (idxFound - this.pos.x) * (this.size.w + this.gap);
-      const cy = this.H * 0.01;
+      const xOff = hit ? hit.x : anchorX + (idxFound - this.pos) * (this.size.w + this.gap);
       return {
         left: b.left + this.W / 2 + xOff - this.size.w / 2,
-        top: b.top + this.H / 2 + cy - this.size.h / 2 + this.size.top,
+        top: b.top + this.H / 2 - this.size.h / 2 + this.size.top,
         width: this.size.w,
         height: this.size.img,
       };
@@ -903,65 +899,17 @@ export class ArcGallery {
         const b = this.paneRect;
         const tx = e.clientX - b.left - this.W / 2;
         const ty = e.clientY - b.top - this.H / 2;
-        const top = this.H * 0.01 - this.size.h / 2 + this.size.top;
-        const hit = this.hits.find(
-          (h) => Math.abs(tx - h.x) < this.size.w / 2 && ty > top && ty < top + this.size.img,
-        );
+        const top = -this.size.h / 2 + this.size.top;
+        const hit = this.hits.find((h) => Math.abs(tx - h.x) < this.size.w / 2 && ty > top && ty < top + this.size.img);
         if (hit) at = hit.i;
       }
       if (at < 0 || !this.items[at]) return;
       runOpenTransition(this.items[at], getPanelRect(at), at);
     };
 
-    // Capture-phase wheel control: beats global Lenis when inside #services-arc,
-    // steps cleanly 1 service at a time, and releases naturally at 0 (up) and 7 (down).
-    const section = pane.closest("#services-arc");
-    const onWheel = (e) => {
-      if (this.reduced) return;
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
-      const raw = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
-      if (Math.abs(raw) < 1) return;
-
-      const dir = raw > 0 ? 1 : -1;
-      const atStart = dir < 0 && this.activeIndex <= 0;
-      const atEnd = dir > 0 && this.activeIndex >= this.maxIndex;
-
-      if (atStart || atEnd) {
-        // Release scrolling naturally to the page
-        return;
-      }
-
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-
-      clearTimeout(this.wheelIdleTimer);
-      this.wheelIdleTimer = window.setTimeout(() => {
-        this.wheelAccum = 0;
-      }, 140);
-
-      if (this.wheelLock) return;
-      this.wheelAccum += raw;
-      if (Math.abs(this.wheelAccum) < 22) return;
-
-      this.wheelAccum = 0;
-      this.wheelLock = true;
-      this.step(dir);
-
-      clearTimeout(this.wheelUnlockTimer);
-      this.wheelUnlockTimer = window.setTimeout(() => {
-        this.wheelLock = false;
-      }, 360);
-    };
-
     const onKey = (e) => {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        this.step(1);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        this.step(-1);
-      }
+      if (e.key === "ArrowRight") { e.preventDefault(); this.step(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); this.step(-1); }
     };
 
     const onPageShow = () => {
@@ -971,7 +919,7 @@ export class ArcGallery {
 
     consumeReturnState(this);
 
-    pane.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     pane.addEventListener("pointermove", onMove, { passive: true });
     pane.addEventListener("pointerleave", onLeave, { passive: true });
     pane.addEventListener("pointerdown", onDown);
@@ -979,13 +927,11 @@ export class ArcGallery {
     pane.addEventListener("pointerup", onUp);
     pane.addEventListener("pointercancel", onUp);
     el.addEventListener("click", onClick);
-    if (section) section.addEventListener("keydown", onKey);
+    if (this.section) this.section.addEventListener("keydown", onKey);
     window.addEventListener("pageshow", onPageShow);
 
     this.cleanups.push(() => {
       window.clearTimeout(revealTimer);
-      window.clearTimeout(this.wheelIdleTimer);
-      window.clearTimeout(this.wheelUnlockTimer);
       pictures.forEach((img, i) => {
         img.removeEventListener("load", loaders[i]);
         img.removeEventListener("error", loaders[i]);
@@ -994,8 +940,7 @@ export class ArcGallery {
       io.disconnect();
       clearTimeout(this.timer);
       ro.disconnect();
-      window.removeEventListener("scroll", onScrollCache);
-      pane.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("scroll", onScroll);
       pane.removeEventListener("pointermove", onMove);
       pane.removeEventListener("pointerleave", onLeave);
       pane.removeEventListener("pointerdown", onDown);
@@ -1003,7 +948,7 @@ export class ArcGallery {
       pane.removeEventListener("pointerup", onUp);
       pane.removeEventListener("pointercancel", onUp);
       el.removeEventListener("click", onClick);
-      if (section) section.removeEventListener("keydown", onKey);
+      if (this.section) this.section.removeEventListener("keydown", onKey);
       window.removeEventListener("pageshow", onPageShow);
       textures.forEach((t) => gl.deleteTexture(t));
       photos.forEach((t) => gl.deleteTexture(t));
@@ -1036,7 +981,8 @@ function loadServices() {
       return res.json();
     })
     .then((data) => {
-      _cachedServices = (data.services || []).map((s) => ({
+      // Show the curated 8 featured services on the homepage ArcGallery; all 18 live on /services
+      _cachedServices = (data.services || []).slice(0, 8).map((s) => ({
         slug: s.slug,
         image: s.image,
         title: s.title,
