@@ -1,0 +1,523 @@
+/* Thermal Receipt Printer — faithful vanilla CSS port of the supplied component.
+   All dimensions scale via --u (design unit on a 440 x 930 stage). */
+
+.rp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 12px 16px;
+  font-family: var(--font-host-grotesk, "Host Grotesk", system-ui, -apple-system, sans-serif);
+  color: #2b2a27;
+  /* Transparent liquid glass overlay — keeps the actual portfolio page visible behind the blur */
+  background:
+    radial-gradient(65% 55% at 50% 20%, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.24) 60%, rgba(244, 244, 248, 0.34) 100%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  --u: min((100vw - 32px) / 440, (100dvh - 36px) / 930, 1px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rp-overlay {
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+.rp-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rp-grain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0.14) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+/* Floating top-right controls inside modal */
+.rp-topbar {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #2b2a27;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px -8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.rp-icon-btn--sq {
+  width: 40px;
+  padding: 0;
+}
+
+.rp-icon-btn:hover {
+  background: #ffffff;
+}
+
+.rp-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.rp-icon-btn--primary {
+  background: #0a0a0a;
+  color: #ffffff;
+}
+
+.rp-icon-btn--primary:hover {
+  background: #e8363c;
+  color: #ffffff;
+}
+
+/* Bottom-right sound mute toggle matching original */
+.rp-sound-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #2b2a27;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px -8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.rp-sound-btn:hover {
+  background: #ffffff;
+}
+
+.rp-sound-btn:active {
+  transform: scale(0.95);
+}
+
+/* 440 x 930 printer stage */
+.rp-stage {
+  position: relative;
+  width: calc(var(--u) * 440);
+  height: calc(var(--u) * 930);
+  transform: scale(0.98) translateY(8px);
+  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-overlay.is-open .rp-stage {
+  transform: scale(1) translateY(0);
+}
+
+/* Strip clip container rising from paper slot (y=690) */
+.rp-slot-clip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  overflow: hidden;
+  left: calc(var(--u) * 30);
+  width: calc(var(--u) * 380);
+  top: calc(var(--u) * -3000);
+  height: calc(var(--u) * 3690);
+}
+
+.rp-strip-handle {
+  pointer-events: auto;
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * 40);
+  width: calc(var(--u) * 300);
+  touch-action: none;
+  outline: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.rp-strip-shadow {
+  box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 24) calc(var(--u) * -6) rgba(40, 35, 25, 0.35);
+}
+
+.rp-segment {
+  position: relative;
+  overflow: hidden;
+  will-change: height;
+}
+
+/* Flying torn receipt */
+.rp-flying {
+  pointer-events: none;
+  position: absolute;
+  z-index: 30;
+  left: calc(var(--u) * 70);
+  width: calc(var(--u) * 300);
+  bottom: calc(var(--u) * 240);
+  transform-origin: 50% 100%;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 12) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 12) 100%;
+  will-change: transform, opacity;
+}
+
+/* Thermal paper */
+.rp-paper {
+  position: relative;
+  font-family: var(--font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: #262624;
+  padding: calc(var(--u) * 20) calc(var(--u) * 20) calc(var(--u) * 26);
+  line-height: 1.48;
+  background: linear-gradient(90deg, #f1f0eb 0%, #fdfdfa 6%, #fdfdfa 94%, #eeede8 100%);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.rp-paper-ink {
+  opacity: 0.9;
+  filter: blur(0.12px);
+}
+
+.rp-paper-curl {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--u) * 24);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent);
+}
+
+.rp-center {
+  text-align: center;
+}
+
+.rp-store {
+  font-size: calc(var(--u) * 14);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.rp-double-rule {
+  font-size: calc(var(--u) * 10);
+  letter-spacing: 0.05em;
+  opacity: 0.65;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rp-rule {
+  border-top: 1px dashed rgba(38, 38, 36, 0.45);
+  margin: calc(var(--u) * 8) 0;
+}
+
+.rp-field {
+  font-size: calc(var(--u) * 10.5);
+  margin: calc(var(--u) * 2) 0;
+  word-break: break-word;
+}
+
+.rp-field-label {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  font-size: calc(var(--u) * 9.5);
+  display: block;
+  margin-top: calc(var(--u) * 4);
+}
+
+.rp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 10.2);
+}
+
+.rp-row-k {
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.rp-row-v {
+  text-align: right;
+  word-break: break-word;
+}
+
+.rp-status {
+  text-align: center;
+  font-size: calc(var(--u) * 10.2);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.rp-body-copy {
+  text-align: center;
+  font-size: calc(var(--u) * 9.8);
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.rp-barcode {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: calc(var(--u) * 34);
+  gap: calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 8);
+}
+
+.rp-barcode span {
+  display: block;
+  background: #262624;
+}
+
+.rp-barcode-text {
+  text-align: center;
+  font-size: calc(var(--u) * 8.5);
+  letter-spacing: 0.2em;
+  margin-top: calc(var(--u) * 3);
+}
+
+.rp-end {
+  text-align: center;
+  font-size: calc(var(--u) * 10.5);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-top: calc(var(--u) * 10);
+}
+
+.rp-end-sub {
+  text-align: center;
+  font-size: calc(var(--u) * 9);
+  letter-spacing: 0.18em;
+  opacity: 0.75;
+}
+
+/* Thermal printer body (top-down view) */
+.rp-printer {
+  position: absolute;
+  left: calc(var(--u) * 20);
+  top: calc(var(--u) * 640);
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 240);
+}
+
+.rp-body {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 40);
+  background: linear-gradient(180deg, #faf9f5 0%, #efece6 58%, #e4e0d8 100%);
+  box-shadow:
+    inset 0 calc(var(--u) * 2) calc(var(--u) * 1) rgba(255, 255, 255, 0.95),
+    inset 0 calc(var(--u) * -6) calc(var(--u) * 10) rgba(120, 110, 95, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.8),
+    0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(10, 10, 10, 0.14),
+    calc(var(--u) * 10) calc(var(--u) * 28) calc(var(--u) * 48) calc(var(--u) * -10) rgba(10, 10, 10, 0.28);
+}
+
+.rp-seam {
+  position: absolute;
+  left: calc(var(--u) * 24);
+  right: calc(var(--u) * 24);
+  top: calc(var(--u) * 92);
+  height: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 2);
+  background: rgba(120, 110, 95, 0.25);
+  box-shadow: 0 calc(var(--u) * 1) 0 rgba(255, 255, 255, 0.8);
+}
+
+.rp-slot {
+  position: absolute;
+  left: calc(var(--u) * 32);
+  width: calc(var(--u) * 336);
+  top: calc(var(--u) * 43);
+  height: calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 7);
+  background: linear-gradient(180deg, #1b1a18, #3a3833);
+  box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 3) rgba(0, 0, 0, 0.8), 0 calc(var(--u) * 1) 0 rgba(255, 255, 255, 0.85);
+}
+
+.rp-lip {
+  position: absolute;
+  left: calc(var(--u) * 50);
+  width: calc(var(--u) * 300);
+  top: calc(var(--u) * 41);
+  height: calc(var(--u) * 9);
+  background: #fbfaf6;
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 12) 100%;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 12) 100%;
+}
+
+.rp-led {
+  position: absolute;
+  left: calc(var(--u) * 250);
+  top: calc(var(--u) * 135);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border-radius: 9999px;
+  background-color: #4fd27a;
+  box-shadow: 0 0 calc(var(--u) * 7) rgba(79, 210, 122, 0.8);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.rp-led.is-printing {
+  animation: rp-led-pulse 0.5s infinite;
+}
+
+@keyframes rp-led-pulse {
+  0%, 100% {
+    background-color: #ffb340;
+    box-shadow: 0 0 calc(var(--u) * 8) #ffb340;
+  }
+  50% {
+    background-color: #7a5310;
+    box-shadow: 0 0 0px #ffb340;
+  }
+}
+
+.rp-print-btn {
+  position: absolute;
+  left: calc(var(--u) * 300);
+  top: calc(var(--u) * 104);
+  width: calc(var(--u) * 72);
+  height: calc(var(--u) * 72);
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 45%, #2f2d29, #1a1917);
+  box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 3) rgba(0, 0, 0, 0.6), 0 calc(var(--u) * 1) 0 rgba(255, 255, 255, 0.9);
+}
+
+.rp-print-cap {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 60);
+  height: calc(var(--u) * 60);
+  border-radius: 9999px;
+  font-size: calc(var(--u) * 11);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  background: radial-gradient(circle at 38% 30%, #ff8a7a 0%, #f2392c 38%, #c81d13 75%, #9c140d 100%);
+  box-shadow:
+    inset 0 calc(var(--u) * -3) calc(var(--u) * 5) rgba(80, 0, 0, 0.45),
+    inset 0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(255, 200, 190, 0.7),
+    0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(0, 0, 0, 0.45);
+  text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 1) rgba(100, 0, 0, 0.6);
+  transition: transform 100ms ease, box-shadow 100ms ease, filter 100ms ease;
+}
+
+.rp-print-btn.is-pressed .rp-print-cap {
+  transform: translateY(calc(var(--u) * 2)) scale(0.96);
+  filter: brightness(0.92);
+  box-shadow: inset 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(80, 0, 0, 0.55);
+}
+
+.rp-brand-mark {
+  position: absolute;
+  left: calc(var(--u) * 34);
+  top: calc(var(--u) * 182);
+  font-size: calc(var(--u) * 18);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background-image: linear-gradient(180deg, #6b6b70 0%, #1c1c1f 42%, #000 50%, #0b0b0d 78%, #2a2a2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * 1) 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 1.5) rgba(0, 0, 0, 0.25));
+}
+
+/* Serrated metal tear bar over slot */
+.rp-tear-bar {
+  position: absolute;
+  z-index: 20;
+  left: calc(var(--u) * 48);
+  width: calc(var(--u) * 344);
+  top: calc(var(--u) * 678);
+  height: calc(var(--u) * 7);
+  background: linear-gradient(180deg, #f4f5f7, #a9adb5 60%, #7c8089);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 6) 100%;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--u) * 6) 100%;
+  filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 1) rgba(0, 0, 0, 0.35));
+}
+
+.rp-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 896);
+  margin: 0;
+  text-align: center;
+  font-size: calc(var(--u) * 13);
+  color: #6f6a60;
+}
+
+/* Print ONLY the thermal receipt paper via browser window.print() */
+@media print {
+  body > *:not(.rp-overlay) {
+    display: none !important;
+  }
+  .rp-overlay {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+  }
+  .rp-grain,
+  .rp-topbar,
+  .rp-sound-btn,
+  .rp-printer,
+  .rp-tear-bar,
+  .rp-hint,
+  .rp-flying {
+    display: none !important;
+  }
+  .rp-stage,
+  .rp-slot-clip,
+  .rp-strip-handle,
+  .rp-segment {
+    position: static !important;
+    width: 320px !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+  }
+  .rp-paper {
+    background: #ffffff !important;
+    padding: 16px !important;
+    --u: 1px;
+  }
+  .rp-paper-ink {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}
