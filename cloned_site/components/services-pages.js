@@ -205,10 +205,27 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
   }
 
+  function ensureReceiptPrinterAssets() {
+    if (!document.getElementById("svc-inquiry-form")) return;
+    if (!document.querySelector('link[href^="/components/receipt-printer.css"]')) {
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/components/receipt-printer.css?v=20261226";
+      document.head.appendChild(link);
+    }
+    if (!document.querySelector('script[src^="/components/receipt-printer.js"]')) {
+      var s = document.createElement("script");
+      s.src = "/components/receipt-printer.js?v=20261226";
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  }
+
   function bindInquiryForm() {
     var form = document.getElementById("svc-inquiry-form");
     if (!form || form.__bound) return;
     form.__bound = true;
+    ensureReceiptPrinterAssets();
 
     var serviceTitle = form.getAttribute("data-service-title") || "";
     var serviceSlug = form.getAttribute("data-service-slug") || "";
@@ -352,8 +369,16 @@
               '<strong>Budget / Timeline:</strong> ' + escapeHtml(budget) + ' · ' + escapeHtml(timeline) +
             '</div>' +
             '<div class="svc-cta-actions">' +
-              '<a class="svc-btn-primary" href="mailto:anjanp93722@gmail.com?subject=' + mailSubject + '&body=' + mailBody + '">Open in Email App</a>' +
+              '<button type="button" class="svc-btn-primary" data-rp-reopen>View Receipt Printer</button>' +
+              '<a class="svc-btn-secondary" href="mailto:anjanp93722@gmail.com?subject=' + mailSubject + '&body=' + mailBody + '">Open in Email App</a>' +
             '</div>';
+
+          var reopenBtn = statusBox.querySelector("[data-rp-reopen]");
+          if (reopenBtn) {
+            reopenBtn.addEventListener("click", function () {
+              if (window.ReceiptPrinter) window.ReceiptPrinter.openAndPrint(payload);
+            });
+          }
 
           if (statusBox.scrollIntoView) {
             statusBox.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
