@@ -796,6 +796,13 @@ export class ArcGallery {
       wake();
     });
 
+    const onWindowLoad = () => {
+      layout();
+      this.syncFromScroll();
+      wake();
+    };
+    window.addEventListener("load", onWindowLoad, { once: true });
+
     const ro = new ResizeObserver(() => {
       clearTimeout(this.timer);
       this.timer = window.setTimeout(() => {
@@ -805,6 +812,7 @@ export class ArcGallery {
       }, 60);
     });
     ro.observe(pane);
+    if (this.section) ro.observe(this.section);
 
     const onScroll = () => {
       this.syncFromScroll();
@@ -922,10 +930,63 @@ export class ArcGallery {
     window.addEventListener("scroll", onScroll, { passive: true });
     pane.addEventListener("pointermove", onMove, { passive: true });
     pane.addEventListener("pointerleave", onLeave, { passive: true });
+    // Dedicated horizontal touch swipe handling for genuine mobile touchscreens.
+    // Vertical touch drags pass straight through to native page scrolling.
+    const touch = { active: false, x: 0, y: 0, locked: null };
+    const onTouchStart = (e) => {
+      if (this.reduced || !e.touches || e.touches.length !== 1) return;
+      touch.active = true;
+      touch.x = e.touches[0].clientX;
+      touch.y = e.touches[0].clientY;
+      touch.locked = null;
+      this.drag.moved = 0;
+    };
+    const onTouchMove = (e) => {
+      if (!touch.active || !e.touches || e.touches.length !== 1) return;
+      const cx = e.touches[0].clientX;
+      const cy = e.touches[0].clientY;
+      const dx = cx - touch.x;
+      const dy = cy - touch.y;
+      if (touch.locked === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        touch.locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (touch.locked !== "x") return;
+      e.preventDefault();
+      this.drag.moved += Math.abs(dx);
+      const step = Math.max(1, this.size.w + this.gap);
+      let next = this.pos - dx / step;
+      if (next < 0) next *= 0.35;
+      if (next > this.maxIndex) next = this.maxIndex + (next - this.maxIndex) * 0.35;
+      this.pos = next;
+      this.target = clamp(next, 0, this.maxIndex);
+      this.activeIndex = Math.round(this.target);
+      this.updateUI();
+      touch.x = cx;
+      touch.y = cy;
+      wake();
+    };
+    const onTouchEnd = () => {
+      if (!touch.active) return;
+      touch.active = false;
+      if (touch.locked === "x") {
+        const nearest = Math.round(clamp(this.pos, 0, this.maxIndex));
+        this.activeIndex = nearest;
+        this.target = nearest;
+        this.updateUI();
+        wake();
+      }
+      touch.locked = null;
+    };
+
     pane.addEventListener("pointerdown", onDown);
     pane.addEventListener("pointermove", onDrag);
     pane.addEventListener("pointerup", onUp);
     pane.addEventListener("pointercancel", onUp);
+    pane.addEventListener("touchstart", onTouchStart, { passive: true });
+    pane.addEventListener("touchmove", onTouchMove, { passive: false });
+    pane.addEventListener("touchend", onTouchEnd, { passive: true });
+    pane.addEventListener("touchcancel", onTouchEnd, { passive: true });
     el.addEventListener("click", onClick);
     if (this.section) this.section.addEventListener("keydown", onKey);
     window.addEventListener("pageshow", onPageShow);
@@ -940,6 +1001,7 @@ export class ArcGallery {
       io.disconnect();
       clearTimeout(this.timer);
       ro.disconnect();
+      window.removeEventListener("load", onWindowLoad);
       window.removeEventListener("scroll", onScroll);
       pane.removeEventListener("pointermove", onMove);
       pane.removeEventListener("pointerleave", onLeave);
@@ -947,6 +1009,10 @@ export class ArcGallery {
       pane.removeEventListener("pointermove", onDrag);
       pane.removeEventListener("pointerup", onUp);
       pane.removeEventListener("pointercancel", onUp);
+      pane.removeEventListener("touchstart", onTouchStart);
+      pane.removeEventListener("touchmove", onTouchMove);
+      pane.removeEventListener("touchend", onTouchEnd);
+      pane.removeEventListener("touchcancel", onTouchEnd);
       el.removeEventListener("click", onClick);
       if (this.section) this.section.removeEventListener("keydown", onKey);
       window.removeEventListener("pageshow", onPageShow);
