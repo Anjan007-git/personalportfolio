@@ -190,6 +190,19 @@
   height: 100%;
 }
 
+/* Hide native pointer inside homepage Services section so ONLY the global custom dot renders */
+@media (pointer: fine) {
+  #services-arc,
+  #services-arc *,
+  #services-arc a,
+  #services-arc button,
+  #services-arc canvas,
+  #services-arc-canvas,
+  #services-arc-canvas canvas {
+    cursor: none !important;
+  }
+}
+
 /* Duplicate local .arc-cursor removed — homepage reuses the site's REAL global
    Selected Work cursor (.cursor-root > .cursor-disc) with data-cursor="VIEW SERVICE". */
 #services-arc .arc-cursor {

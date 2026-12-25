@@ -349,8 +349,10 @@ export class ArcGallery {
     this.activeIndex = 0;
     this.pos = 0;
     this.target = 0;
+    this.scrollPos = 0;
     this.velocity = 0;
     this.momentum = 0;
+    this.leftPad = 48;
     this.lastScrollY = window.scrollY;
     this.bend = { x: 0, v: 0 };
     this.drag = { down: false, x: 0, t: 0, v: 0, moved: 0, id: -1 };
@@ -389,14 +391,15 @@ export class ArcGallery {
   }
 
   modIndex(v) {
-    return clamp(Math.round(v), 0, this.maxIndex);
+    const n = this.items.length || 1;
+    return ((Math.round(v) % n) + n) % n;
   }
 
   setImmediate(idx) {
-    const c = clamp(idx, 0, this.maxIndex);
-    this.activeIndex = Math.round(c);
-    this.pos = c;
-    this.target = c;
+    this.activeIndex = this.modIndex(idx);
+    this.pos = idx;
+    this.target = idx;
+    this.scrollPos = clamp(idx, 0, this.maxIndex);
     this.velocity = 0;
     this.momentum = 0;
     this.updateUI();
@@ -404,8 +407,8 @@ export class ArcGallery {
   }
 
   /**
-   * Adds vertical page scroll delta into the finite target while inside the sticky runway,
-   * releasing naturally at both endpoints so vertical page scroll never traps the user.
+   * Finite single-pass vertical page scroll [0, maxIndex].
+   * Independent from infinite horizontal drag/arrow navigation.
    */
   syncFromScroll() {
     if (this.isMobile || this.drag.down || !this.section) {
@@ -418,9 +421,11 @@ export class ArcGallery {
     if (!dy || Math.abs(dy) > 600) return;
     const inRunway = y >= this.sectionTop - 10 && y <= this.sectionTop + this.sectionScrollable + 10;
     if (!inRunway) return;
-    const next = clamp(this.target + (dy / Math.max(1, this.sectionScrollable)) * this.maxIndex, 0, this.maxIndex);
-    if (next === this.target) return;
-    this.target = next;
+    const nextScroll = clamp(this.scrollPos + (dy / Math.max(1, this.sectionScrollable)) * this.maxIndex, 0, this.maxIndex);
+    const delta = nextScroll - this.scrollPos;
+    if (Math.abs(delta) < 0.0001) return;
+    this.scrollPos = nextScroll;
+    this.target += delta;
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
@@ -428,29 +433,31 @@ export class ArcGallery {
 
   scrollToIndex(dirOrTarget) {
     this.momentum = 0;
-    this.target = clamp(dirOrTarget, 0, this.maxIndex);
+    this.target = dirOrTarget;
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   step(dir) {
+    // Arrows loop INFINITELY across all 8 cards (no endpoint clamping, no disabling)
     this.momentum = 0;
-    this.target = clamp(Math.round(this.target) + dir, 0, this.maxIndex);
+    this.target = Math.round(this.target) + dir;
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   updateUI() {
-    const max = this.maxIndex;
-    const progress = max > 0 ? this.target / max : 1;
+    const n = this.items.length || 1;
+    const idx = this.modIndex(this.target);
+    const progress = n > 1 ? idx / (n - 1) : 1;
     if (this.progressBar) {
       this.progressBar.style.transform = `scaleX(${clamp(progress, 0.04, 1).toFixed(4)})`;
     }
-    // Disable Prev/Next accurately at finite endpoints
-    if (this.prevBtn) this.prevBtn.disabled = this.target <= 0.01;
-    if (this.nextBtn) this.nextBtn.disabled = this.target >= max - 0.01;
+    // Arrows stay permanently enabled for infinite bidirectional cycling
+    if (this.prevBtn) this.prevBtn.disabled = false;
+    if (this.nextBtn) this.nextBtn.disabled = false;
   }
 
   /**
@@ -690,6 +697,14 @@ export class ArcGallery {
       const img = w / ratio;
       this.size = { w, h: top + img + cap * (1.05 + 1.38 * 2.5), img, top, name, cap, wrap };
       this.gap = phone ? 18 : upright ? 22 : 28;
+      // Align first card's left edge EXACTLY with the Services heading (eliminates .wrap padding mismatch!)
+      const heading = this.section ? this.section.querySelector(".services-arc-heading") : null;
+      if (heading && this.paneRect) {
+        const hr = heading.getBoundingClientRect();
+        this.leftPad = Math.max(0, hr.left - this.paneRect.left);
+      } else {
+        this.leftPad = phone ? 20 : 58;
+      }
       paintAll();
       this.items.forEach((_, i) => uploadPhoto(i, false));
     };
@@ -704,27 +719,17 @@ export class ArcGallery {
       then = now;
       const { curve, split, parallax, ratio, radius } = this.opts;
 
-      // Apply decaying release momentum into target when not dragging (clamped to finite range)
+      // Apply decaying release momentum into UNBOUNDED target for smooth infinite horizontal drag
       if (!this.drag.down && Math.abs(this.momentum) > 0.0001) {
         this.target += this.momentum;
-        if (this.target <= 0) {
-          this.target = 0;
-          this.momentum = 0;
-        } else if (this.target >= this.maxIndex) {
-          this.target = this.maxIndex;
-          this.momentum = 0;
-        } else {
-          this.momentum *= Math.pow(0.92, dt * 60);
-          if (Math.abs(this.momentum) <= 0.0001) this.momentum = 0;
-        }
+        this.momentum *= Math.pow(0.92, dt * 60);
+        if (Math.abs(this.momentum) <= 0.0001) this.momentum = 0;
       }
-      this.target = clamp(this.target, 0, this.maxIndex);
 
-      // Smooth continuous lerp toward finite target
+      // Smooth continuous lerp toward target (infinite horizontal coordinates)
       const prevPosLocal = this.pos;
       const lerpFactor = this.reduced ? 1 : 0.08;
       this.pos += (this.target - this.pos) * lerpFactor;
-      this.pos = clamp(this.pos, 0, this.maxIndex);
       this.velocity = this.pos - prevPosLocal;
 
       const idxNow = this.modIndex(this.target);
@@ -767,9 +772,15 @@ export class ArcGallery {
 
       const since = this.reduced ? 99 : (performance.now() - this.born) / 1000;
 
-      // Finite sequence: stops cleanly at card 0 and card n-1 (zero infinite wrapping)
-      for (let i = 0; i < n; i++) {
-        const x = (i - this.pos) * stepPx;
+      // Left-aligned originX so card 0 aligns flush with the Services heading (eliminates left empty gap!)
+      const originX = -this.W / 2 + this.leftPad + this.size.w / 2;
+      // Seamless bidirectional modular loop for horizontal drag & arrow navigation
+      const base = Math.floor(this.pos);
+      const reachLeft = Math.ceil((this.W / 2 + originX + this.size.w) / stepPx) + 1;
+      const reachRight = Math.ceil((this.W / 2 - originX + this.size.w) / stepPx) + 1;
+      for (let k = base - reachLeft; k <= base + reachRight; k++) {
+        const i = ((k % n) + n) % n;
+        const x = originX + (k - this.pos) * stepPx;
         if (Math.abs(x) > this.W / 2 + this.size.w * 1.2) continue;
         const t = clamp((since - 0.04 - ((x + this.W / 2) / Math.max(1, this.W)) * 0.3) / 0.8);
         const rv = 1 - (1 - t) ** 3;
@@ -803,7 +814,7 @@ export class ArcGallery {
         this.prevHovered = this.hovered;
         this.syncGlobalCursor(isHoveringCard);
       }
-      el.style.cursor = this.drag.down ? "grabbing" : isHoveringCard ? "pointer" : "grab";
+      el.style.cursor = this.isCoarse ? (this.drag.down ? "grabbing" : isHoveringCard ? "pointer" : "grab") : "none";
 
       const moving =
         (Number.isFinite(since) && since < 1.6) ||
@@ -938,7 +949,8 @@ export class ArcGallery {
       }
       const step = Math.max(1, this.size.w + this.gap);
       const dIdx = -dx / step;
-      this.target = clamp(this.target + dIdx, 0, this.maxIndex);
+      // Horizontal drag is INFINITE across all 8 cards
+      this.target += dIdx;
       const dtSec = Math.max(0.008, (now - this.drag.t) / 1000);
       const v = dIdx / dtSec;
       this.drag.v += (v - this.drag.v) * 0.4;
@@ -969,7 +981,9 @@ export class ArcGallery {
       };
     };
 
-    // Wheel & trackpad support: finite [0, maxIndex] — releases vertical page scroll immediately at endpoints!
+    // Wheel & trackpad:
+    // - Horizontal trackpad swipe (dx): INFINITE loop across all 8 cards.
+    // - Vertical wheel scroll (dy): FINITE single pass [0, maxIndex] — releases native page scroll immediately at card 8 / card 1!
     const onWheel = (e) => {
       if (this.reduced) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
@@ -979,21 +993,36 @@ export class ArcGallery {
       const raw = isHoriz ? dx : dy;
       if (Math.abs(raw) < 0.5) return;
 
-      const atStart = this.target <= 0.001;
-      const atEnd = this.target >= this.maxIndex - 0.001;
-      // At either endpoint on vertical scroll, do NOT intercept — release native page scroll immediately!
-      if (!isHoriz && ((raw > 0 && atEnd) || (raw < 0 && atStart))) {
+      if (isHoriz) {
+        // Horizontal trackpad: infinite smooth gliding
+        e.preventDefault();
+        e.stopPropagation();
+        const normalized = clamp(raw, -220, 220);
+        this.momentum = 0;
+        this.target += normalized / Math.max(1, this.size.w + this.gap);
+        this.activeIndex = this.modIndex(this.target);
+        this.updateUI();
+        wake();
         return;
       }
-      if (isHoriz && ((raw > 0 && atEnd) || (raw < 0 && atStart))) {
+
+      // Vertical wheel: finite single pass through cards 1 -> 8 only
+      const atStart = this.scrollPos <= 0.001;
+      const atEnd = this.scrollPos >= this.maxIndex - 0.001;
+      if ((raw > 0 && atEnd) || (raw < 0 && atStart)) {
+        // Immediately release native vertical page scrolling with zero trap!
         return;
       }
 
       e.preventDefault();
       e.stopPropagation();
       const normalized = clamp(raw, -220, 220);
+      const delta = normalized / Math.max(1, this.size.w + this.gap);
+      const nextScroll = clamp(this.scrollPos + delta, 0, this.maxIndex);
+      const applied = nextScroll - this.scrollPos;
+      this.scrollPos = nextScroll;
       this.momentum = 0;
-      this.target = clamp(this.target + normalized / Math.max(1, this.size.w + this.gap), 0, this.maxIndex);
+      this.target += applied;
       this.activeIndex = this.modIndex(this.target);
       this.updateUI();
       wake();
@@ -1066,7 +1095,8 @@ export class ArcGallery {
       this.drag.moved += Math.abs(dx);
       const step = Math.max(1, this.size.w + this.gap);
       const dIdx = -dx / step;
-      this.target = clamp(this.target + dIdx, 0, this.maxIndex);
+      // Horizontal touch swipe is INFINITE across all 8 cards (vertical swipes pass through to native scroll)
+      this.target += dIdx;
       const dtSec = Math.max(0.008, (now - touch.t) / 1000);
       touch.v += (dIdx / dtSec - touch.v) * 0.4;
       this.activeIndex = this.modIndex(this.target);
