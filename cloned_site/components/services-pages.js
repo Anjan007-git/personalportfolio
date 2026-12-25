@@ -74,8 +74,7 @@
 
   function playEnterAnimation() {
     var gsap = window.gsap;
-    var shell = document.querySelector(".svc-shell");
-    var heroImg = document.querySelector(".svc-hero-media img");
+    var heroImg = document.querySelector(".svc-hero-full-bg img");
     var slug = document.body.getAttribute("data-service-slug") || "";
     var activeIndexAttr = document.body.getAttribute("data-service-index");
     var state = consumeOpeningState(slug);
@@ -89,50 +88,46 @@
       document.body.dataset.returnIndex = activeIndexAttr;
     }
 
-    if (reduced || !gsap || !shell) return;
+    // Never hide the hero image while JS initializes
+    if (heroImg) heroImg.style.opacity = "1";
 
-    var revealEls = document.querySelectorAll("[data-svc-reveal]");
+    if (reduced || !gsap) return;
 
-    if (state && heroImg) {
-      var tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.fromTo(
-        shell,
-        { x: Math.min(44, window.innerWidth * 0.035), opacity: 0.9 },
-        { x: 0, opacity: 1, duration: 0.56, clearProps: "transform,opacity" },
-        0
-      );
-      tl.fromTo(
-        heroImg,
-        { scale: 1.05 },
-        { scale: 1, duration: 0.78, clearProps: "transform" },
-        0
-      );
-      if (revealEls.length) {
-        tl.fromTo(
-          revealEls,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55, stagger: 0.05, clearProps: "transform,opacity" },
-          0.06
-        );
-      }
-      return;
+    // Exact editorial reveal order:
+    // 1. Back to Services pill  2. Category label  3. Main heading  4. Subtitle
+    var orderedReveal = [
+      document.querySelector(".svc-hero-back"),
+      document.querySelector(".svc-hero-full-eyebrow"),
+      document.querySelector(".svc-hero-full-title"),
+      document.querySelector(".svc-hero-full-lede")
+    ].filter(Boolean);
+
+    if (!orderedReveal.length) {
+      orderedReveal = Array.prototype.slice.call(document.querySelectorAll("[data-svc-reveal]"));
     }
 
-    var directTl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    if (revealEls.length) {
-      directTl.fromTo(
-        revealEls,
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.52, stagger: 0.05, clearProps: "transform,opacity" },
-        0.04
+    if (orderedReveal.length) {
+      gsap.fromTo(
+        orderedReveal,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.15,
+          ease: "power3.out",
+          clearProps: "transform,opacity"
+        }
       );
     }
-    if (heroImg) {
-      directTl.fromTo(
-        heroImg,
-        { scale: 1.04 },
-        { scale: 1, duration: 0.72, clearProps: "transform" },
-        0
+
+    // Subtle settle on hero scrim so arrival matches the completed full-bleed FLIP frame seamlessly
+    var scrim = document.querySelector(".svc-hero-full-scrim");
+    if (state && scrim) {
+      gsap.fromTo(
+        scrim,
+        { opacity: 0.25 },
+        { opacity: 1, duration: 0.5, ease: "power2.out", clearProps: "opacity" }
       );
     }
   }
@@ -379,8 +374,28 @@
       });
     });
 
-    // Overview cards -> detail pages with exact image continuity
+    // Hover preloading cache so images are already decoded on click
+    var preloaded = {};
+    function preloadImage(src) {
+      if (!src || preloaded[src]) return;
+      preloaded[src] = true;
+      var i = new Image();
+      i.decoding = "async";
+      i.src = src;
+      if (typeof i.decode === "function") i.decode().catch(function () {});
+    }
+
+    var isTransitioning = false;
+
+    // Overview cards -> detail pages with GPU-only FLIP shared-element transition
     document.querySelectorAll("[data-svc-open]").forEach(function (card) {
+      var cardImg = card.querySelector("img");
+      if (cardImg) {
+        var srcHint = cardImg.getAttribute("src");
+        card.addEventListener("pointerenter", function () { preloadImage(srcHint); }, { passive: true });
+        card.addEventListener("focus", function () { preloadImage(srcHint); }, { passive: true });
+      }
+
       card.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         var href = card.getAttribute("href");
@@ -389,15 +404,20 @@
         var media = card.querySelector(".svc-work-media, .svc-overview-media");
         var img = card.querySelector("img");
         if (!href || !media || !img || reduced || !window.gsap) return;
+        if (isTransitioning) { e.preventDefault(); return; }
 
         e.preventDefault();
+        isTransitioning = true;
+
+        var imgSrc = img.getAttribute("src");
         var rect = media.getBoundingClientRect();
+        var radius = getComputedStyle(media).borderTopLeftRadius || "16px";
         try {
           sessionStorage.setItem(
             TRANSITION_KEY,
             JSON.stringify({
               slug: slug,
-              image: img.getAttribute("src"),
+              image: imgSrc,
               activeIndex: index,
               scrollY: 0,
               rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -406,41 +426,80 @@
           );
         } catch (_) {}
 
-        var overlay = document.createElement("div");
-        overlay.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:all;overflow:hidden;";
-        var bg = document.createElement("div");
-        bg.style.cssText = "position:absolute;inset:0;background:#ffffff;transform:translate3d(100%,0,0);";
-        overlay.appendChild(bg);
-        var clone = document.createElement("div");
-        clone.style.cssText =
-          "position:fixed;left:" + rect.left + "px;top:" + rect.top + "px;width:" + rect.width +
-          "px;height:" + rect.height + "px;border-radius:10px;overflow:hidden;background:#0f0f12;";
-        var cImg = document.createElement("img");
-        cImg.src = img.getAttribute("src");
-        cImg.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
-        clone.appendChild(cImg);
-        overlay.appendChild(clone);
-        document.body.appendChild(overlay);
-
-        var shell = document.querySelector(".svc-shell");
+        // Exact destination full-bleed hero bounds: .svc-hero-full { top: 0; left: 0; width: 100vw; height: min(92svh, 896px); }
         var vw = window.innerWidth;
         var vh = window.innerHeight;
-        var targetW = Math.min(vw * 0.92, 1248);
-        var targetH = Math.min(vh * 0.62, targetW * (9 / 16));
-        var tl = window.gsap.timeline({
-          onComplete: function () { window.location.assign(href); }
+        var targetW = vw;
+        var targetH = Math.min(vh * 0.92, 896);
+
+        var overlay = document.createElement("div");
+        overlay.setAttribute("data-svc-transition-overlay", "");
+        overlay.style.cssText =
+          "position:fixed;inset:0;z-index:55;pointer-events:all;overflow:hidden;background:transparent;";
+
+        var clone = document.createElement("div");
+        clone.style.cssText =
+          "position:fixed;left:0;top:0;width:" + targetW + "px;height:" + targetH + "px;" +
+          "overflow:hidden;transform-origin:0 0;will-change:transform,clip-path;";
+
+        var cImg = document.createElement("img");
+        cImg.src = imgSrc;
+        cImg.alt = "";
+        cImg.style.cssText = "width:100%;height:100%;object-fit:cover;object-position:center;display:block;will-change:transform;";
+        clone.appendChild(cImg);
+        overlay.appendChild(clone);
+
+        var sx = rect.width / Math.max(1, targetW);
+        var sy = rect.height / Math.max(1, targetH);
+        window.gsap.set(clone, {
+          x: rect.left,
+          y: rect.top,
+          scaleX: sx,
+          scaleY: sy,
+          clipPath: "inset(0px round " + radius + ")"
         });
-        if (shell) tl.to(shell, { x: -vw * 0.06, opacity: 0.3, duration: 0.52, ease: "power3.inOut" }, 0);
-        tl.to(bg, { x: 0, duration: 0.5, ease: "power4.inOut" }, 0);
-        tl.to(clone, {
-          left: (vw - targetW) / 2,
-          top: Math.max(96, (vh - targetH) * 0.56),
-          width: targetW,
-          height: targetH,
-          borderRadius: 12,
-          duration: 0.56,
-          ease: "power4.inOut"
-        }, 0);
+
+        var catalogShell = document.querySelector(".svc-shell");
+        var started = false;
+        function runFlip() {
+          if (started) return;
+          started = true;
+          document.body.appendChild(overlay);
+
+          var tl = window.gsap.timeline({
+            onComplete: function () {
+              isTransitioning = false;
+              window.location.assign(href);
+            }
+          });
+          if (catalogShell) {
+            tl.to(catalogShell, { scale: 0.96, opacity: 0.08, duration: 0.55, ease: "power3.inOut" }, 0);
+          }
+          tl.to(clone, {
+            x: 0,
+            y: 0,
+            scaleX: 1,
+            scaleY: 1,
+            clipPath: "inset(0px round 0px)",
+            duration: 0.7,
+            ease: "power4.inOut"
+          }, 0);
+        }
+
+        var dec = new Image();
+        dec.src = imgSrc;
+        var guard = setTimeout(runFlip, 160);
+        if (typeof dec.decode === "function") {
+          dec.decode()
+            .then(function () { clearTimeout(guard); runFlip(); })
+            .catch(function () { clearTimeout(guard); runFlip(); });
+        } else if (dec.complete) {
+          clearTimeout(guard);
+          runFlip();
+        } else {
+          dec.addEventListener("load", function () { clearTimeout(guard); runFlip(); }, { once: true });
+          dec.addEventListener("error", function () { clearTimeout(guard); runFlip(); }, { once: true });
+        }
       });
     });
   }
@@ -545,11 +604,10 @@
 
   window.addEventListener("pagehide", teardownLenis);
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted) {
-      var shell = document.querySelector(".svc-shell");
-      if (shell && window.gsap) window.gsap.set(shell, { clearProps: "transform,opacity" });
-      initScopedLenis();
-    }
+    document.querySelectorAll("[data-svc-transition-overlay]").forEach(function (n) { n.remove(); });
+    var shell = document.querySelector(".svc-shell");
+    if (shell && window.gsap) window.gsap.set(shell, { clearProps: "transform,opacity" });
+    if (e.persisted) initScopedLenis();
   });
 
   if (document.readyState === "loading") {

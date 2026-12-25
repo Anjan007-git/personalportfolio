@@ -176,83 +176,115 @@ function runOpenTransition(item, rect, activeIndex) {
   } catch (_) {}
 
   if (reduced) {
+    transitioning = false;
     window.location.assign(item.href);
     return;
   }
 
   const gsap = getGsap();
   if (!gsap) {
+    transitioning = false;
     window.location.assign(item.href);
     return;
   }
 
   removeTransitionOverlay();
 
+  // Compute exact destination full-bleed hero bounds:
+  // .svc-hero-full { top: 0; left: 0; width: 100vw; height: min(92svh, 56rem [896px]); border-radius: 0; }
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const targetW = vw;
+  const targetH = Math.min(vh * 0.92, 896);
+
+  // Use a single GPU-composited transition layer sitting BELOW the persistent global navbar (z-index: 60).
   const overlay = document.createElement("div");
   overlay.setAttribute("data-svc-transition-overlay", "");
   overlay.style.cssText =
-    "position:fixed;inset:0;z-index:9999;pointer-events:all;overflow:hidden;background:transparent;";
+    "position:fixed;inset:0;z-index:55;pointer-events:all;overflow:hidden;background:transparent;";
 
-  const backdrop = document.createElement("div");
-  backdrop.style.cssText =
-    "position:absolute;inset:0;background:#ffffff;transform:translate3d(100%,0,0);will-change:transform;";
-  overlay.appendChild(backdrop);
-
+  // Clone rendered at exact destination full-bleed size, then INVERSE-scaled/translated back to the card rect
+  // so ONLY GPU transform + clip-path animate (zero left/top/width/height layout thrash!).
   const imgWrap = document.createElement("div");
   imgWrap.style.cssText =
-    `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;` +
-    "border-radius:10px;overflow:hidden;background:#0f0f12;will-change:left,top,width,height,border-radius;";
+    `position:fixed;left:0;top:0;width:${targetW}px;height:${targetH}px;` +
+    "overflow:hidden;transform-origin:0 0;will-change:transform,clip-path;";
+
   const img = document.createElement("img");
   img.src = item.image;
   img.alt = "";
-  img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);will-change:transform;";
+  img.style.cssText =
+    "width:100%;height:100%;object-fit:cover;object-position:center;display:block;will-change:transform;";
   imgWrap.appendChild(img);
   overlay.appendChild(imgWrap);
-  document.body.appendChild(overlay);
 
-  const shell = document.getElementById("site-shell") || document.querySelector("main");
-  if (shell) shell.__svcShifted = true;
+  const scaleX = rect.width / Math.max(1, targetW);
+  const scaleY = rect.height / Math.max(1, targetH);
+  const dx = rect.left;
+  const dy = rect.top;
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const targetW = Math.min(vw * 0.92, 1248);
-  const targetH = Math.min(vh * 0.62, targetW * (9 / 16));
-  const targetLeft = (vw - targetW) * 0.5;
-  const targetTop = Math.max(96, (vh - targetH) * 0.56);
+  // Match initial visual framing directly over the clicked card before painting
+  gsap.set(imgWrap, {
+    x: dx,
+    y: dy,
+    scaleX,
+    scaleY,
+    clipPath: "inset(0px round 10px)",
+  });
 
-  const go = () => {
+  const stage = document.querySelector("#services-arc .services-arc-stage");
+  const startAnim = () => {
+    document.body.appendChild(overlay);
+
     const tl = gsap.timeline({
-      defaults: { ease: "power4.inOut" },
       onComplete: () => {
         transitioning = false;
         window.location.assign(item.href);
       },
     });
-    if (shell) {
-      tl.to(shell, { x: -Math.min(96, vw * 0.08), opacity: 0.28, duration: 0.54, ease: "power3.inOut" }, 0);
+
+    // Subtle fade + scale-down of surrounding Services gallery (navbar stays persistent above at z-index 60!)
+    if (stage) {
+      tl.to(stage, { scale: 0.96, opacity: 0.12, duration: 0.55, ease: "power3.inOut" }, 0);
     }
-    tl.to(backdrop, { x: 0, duration: 0.52, ease: "power4.inOut" }, 0);
+
+    // GPU-only FLIP expansion straight to exact full-bleed hero bounds (~0.7s, power4.inOut ≈ cubic-bezier(0.76,0,0.24,1))
     tl.to(
       imgWrap,
       {
-        left: targetLeft,
-        top: targetTop,
-        width: targetW,
-        height: targetH,
-        borderRadius: 12,
-        duration: 0.58,
+        x: 0,
+        y: 0,
+        scaleX: 1,
+        scaleY: 1,
+        clipPath: "inset(0px round 0px)",
+        duration: 0.7,
         ease: "power4.inOut",
       },
       0,
     );
-    tl.to(img, { scale: 1.0, duration: 0.58, ease: "power4.inOut" }, 0);
   };
 
-  if (img.complete && img.naturalWidth) go();
-  else {
-    const t = setTimeout(go, 70);
-    img.addEventListener("load", () => { clearTimeout(t); go(); }, { once: true });
-    img.addEventListener("error", () => { clearTimeout(t); go(); }, { once: true });
+  // Decode exact image before starting animation (with graceful immediate fallback on error/timeout)
+  const decodeImg = new Image();
+  decodeImg.src = item.image;
+  let started = false;
+  const safeStart = () => {
+    if (started) return;
+    started = true;
+    startAnim();
+  };
+  const guard = setTimeout(safeStart, 180);
+  if (typeof decodeImg.decode === "function") {
+    decodeImg
+      .decode()
+      .then(() => { clearTimeout(guard); safeStart(); })
+      .catch(() => { clearTimeout(guard); safeStart(); });
+  } else if (decodeImg.complete) {
+    clearTimeout(guard);
+    safeStart();
+  } else {
+    decodeImg.addEventListener("load", () => { clearTimeout(guard); safeStart(); }, { once: true });
+    decodeImg.addEventListener("error", () => { clearTimeout(guard); safeStart(); }, { once: true });
   }
 }
 
@@ -296,6 +328,9 @@ export class ArcGallery {
     this.activeIndex = 0;
     this.pos = 0;
     this.target = 0;
+    this.velocity = 0;
+    this.momentum = 0;
+    this.lastScrollY = window.scrollY;
     this.bend = { x: 0, v: 0 };
     this.drag = { down: false, x: 0, t: 0, v: 0, moved: 0, id: -1 };
     this.ptr = { lx: 0, ly: 0, cx: 0, cy: 0, tx: 0, ty: 0, inside: false, on: 0, onGoal: 0 };
@@ -332,50 +367,69 @@ export class ArcGallery {
     }
   }
 
+  modIndex(v) {
+    const n = this.items.length || 1;
+    return ((Math.round(v) % n) + n) % n;
+  }
+
   setImmediate(idx) {
-    const c = clamp(idx, 0, this.maxIndex);
-    this.activeIndex = c;
-    this.pos = c;
-    this.target = c;
+    this.activeIndex = this.modIndex(idx);
+    this.pos = idx;
+    this.target = idx;
+    this.velocity = 0;
+    this.momentum = 0;
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   /**
-   * Uses cached sectionTop/sectionScrollable so sticky scrolling stays 100% smooth
-   * and continuous with zero layout thrashing or wheel hijacking.
+   * Adds vertical page scroll delta into the infinite target while inside the sticky runway,
+   * so scrolling, wheel, dragging, and arrows all share ONE unified continuous target.
    */
   syncFromScroll() {
-    if (this.isMobile || this.drag.down || !this.section) return;
-    if (this.sectionScrollable <= 1) this.refreshRect();
-    const p = clamp((window.scrollY - this.sectionTop) / this.sectionScrollable, 0, 1);
-    this.target = p * this.maxIndex;
-    this.activeIndex = Math.round(this.target);
+    if (this.isMobile || this.drag.down || !this.section) {
+      this.lastScrollY = window.scrollY;
+      return;
+    }
+    const y = window.scrollY;
+    const dy = y - this.lastScrollY;
+    this.lastScrollY = y;
+    if (!dy || Math.abs(dy) > 600) return;
+    const inRunway = y >= this.sectionTop - 10 && y <= this.sectionTop + this.sectionScrollable + 10;
+    if (!inRunway) return;
+    this.target += (dy / Math.max(1, this.sectionScrollable)) * this.items.length;
+    this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
-  scrollToIndex(idx) {
-    const c = clamp(idx, 0, this.maxIndex);
-    this.activeIndex = c;
-    this.target = c;
-    if (!this.isMobile && this.section) {
-      this.refreshRect();
-      if (this.sectionScrollable > 1) {
-        const y = this.sectionTop + (c / Math.max(1, this.maxIndex)) * this.sectionScrollable;
-        window.scrollTo({ top: y, behavior: this.reduced ? "auto" : "smooth" });
-        this.updateUI();
-        if (this._wake) this._wake();
-        return;
-      }
-    }
-    if (this.reduced) this.pos = c;
+  scrollToIndex(dirOrTarget) {
+    this.momentum = 0;
+    this.target = dirOrTarget;
+    this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   step(dir) {
-    this.scrollToIndex(this.activeIndex + dir);
+    // Accumulate directly on target so rapid repeated arrow clicks glide smoothly with zero snap/reset
+    this.momentum = 0;
+    this.target = Math.round(this.target) + dir;
+    this.activeIndex = this.modIndex(this.target);
+    this.updateUI();
+    if (this._wake) this._wake();
+  }
+
+  updateUI() {
+    const n = this.items.length || 1;
+    const idx = this.modIndex(this.target);
+    if (this.progressBar) {
+      const pct = n > 1 ? idx / (n - 1) : 1;
+      this.progressBar.style.transform = `scaleX(${clamp(pct, 0.04, 1).toFixed(4)})`;
+    }
+    // Never disable Prev/Next — looping is infinite and bidirectional
+    if (this.prevBtn) this.prevBtn.disabled = false;
+    if (this.nextBtn) this.nextBtn.disabled = false;
   }
 
   /**
@@ -393,15 +447,6 @@ export class ArcGallery {
       this.el.removeAttribute("data-cursor");
       this.el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     }
-  }
-
-  updateUI() {
-    if (this.progressBar) {
-      const pct = this.maxIndex > 0 ? this.target / this.maxIndex : 1;
-      this.progressBar.style.transform = `scaleX(${clamp(pct, 0.04, 1).toFixed(4)})`;
-    }
-    if (this.prevBtn) this.prevBtn.disabled = this.activeIndex <= 0;
-    if (this.nextBtn) this.nextBtn.disabled = this.activeIndex >= this.maxIndex;
   }
 
   init() {
@@ -631,34 +676,37 @@ export class ArcGallery {
     let then = performance.now();
     let prevPos = this.pos;
 
+    // Continuous RAF + lerp physics (current += (target - current) * 0.08) + velocity momentum + infinite loop
     const frame = (now) => {
       if (this.disposed) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - then) / 1000));
       then = now;
       const { curve, split, parallax, ratio, radius } = this.opts;
 
-      // Zero-cost continuous sync directly from cached runway coordinates inside the single RAF loop
-      if (!this.isMobile && !this.drag.down && this.sectionScrollable > 1) {
-        const p = clamp((window.scrollY - this.sectionTop) / this.sectionScrollable, 0, 1);
-        this.target = p * this.maxIndex;
-        const idxNow = Math.round(this.target);
-        if (idxNow !== this.activeIndex) {
-          this.activeIndex = idxNow;
-          this.updateUI();
-        }
+      // Apply decaying release momentum into target when not dragging
+      if (!this.drag.down && Math.abs(this.momentum) > 0.0001) {
+        this.target += this.momentum;
+        this.momentum *= Math.pow(0.92, dt * 60);
+        if (Math.abs(this.momentum) <= 0.0001) this.momentum = 0;
       }
 
-      // Continuous exponential damping toward target (zero stutter, zero jumps)
-      if (!this.drag.down) {
-        const kPos = this.reduced ? 1 : 1 - Math.exp(-dt * 10);
-        this.pos += (this.target - this.pos) * kPos;
+      // Smooth continuous lerp toward target
+      const prevPosLocal = this.pos;
+      const lerpFactor = this.reduced ? 1 : 0.08;
+      this.pos += (this.target - this.pos) * lerpFactor;
+      this.velocity = this.pos - prevPosLocal;
+
+      const idxNow = this.modIndex(this.target);
+      if (idxNow !== this.activeIndex) {
+        this.activeIndex = idxNow;
+        this.updateUI();
       }
 
       const stepPx = Math.max(1, this.size.w + this.gap);
-      const instVel = (this.pos - prevPos) / dt;
+      const instVel = this.velocity / dt;
       prevPos = this.pos;
 
-      // Velocity swell spring
+      // Velocity swell spring (subtle physical response; settles flat to 0 at rest)
       const targetBend = this.reduced ? 0 : Math.min(1.1, Math.abs(instVel) * 0.4) * curve;
       const bendAccel = 26 * (targetBend - this.bend.x) - 2 * Math.sqrt(26) * 0.86 * this.bend.v;
       this.bend.v += bendAccel * dt;
@@ -683,20 +731,17 @@ export class ArcGallery {
       gl.uniform1f(U.radius, radius);
 
       const cy = 0;
-      const phone = this.W < 640;
-      const wrapPad = Math.max(20, (this.W - Math.min(this.W * 0.92, 1448)) * 0.5);
-      // Anchor flush-left at start, flowing cleanly through center to flush-right at end
-      const maxShift = phone ? 0 : Math.max(0, this.W / 2 - wrapPad - this.size.w / 2);
-      const norm = this.maxIndex > 0 ? clamp(this.pos / this.maxIndex, 0, 1) : 0.5;
-      const anchorX = -maxShift * (1 - 2 * norm);
-
       this.hovered = -1;
       this.hits.length = 0;
 
       const since = this.reduced ? 99 : (performance.now() - this.born) / 1000;
 
-      for (let i = 0; i < n; i++) {
-        const x = anchorX + (i - this.pos) * stepPx;
+      // Seamless infinite bidirectional loop using modular arithmetic (zero cloned DOM nodes!)
+      const base = Math.floor(this.pos);
+      const reach = Math.ceil((this.W / 2 + this.size.w) / stepPx) + 1;
+      for (let k = base - reach; k <= base + reach; k++) {
+        const i = ((k % n) + n) % n;
+        const x = (k - this.pos) * stepPx;
         if (Math.abs(x) > this.W / 2 + this.size.w * 1.2) continue;
         const t = clamp((since - 0.04 - ((x + this.W / 2) / Math.max(1, this.W)) * 0.3) / 0.8);
         const rv = 1 - (1 - t) ** 3;
@@ -734,8 +779,9 @@ export class ArcGallery {
 
       const moving =
         (Number.isFinite(since) && since < 1.6) ||
-        Math.abs(this.target - this.pos) > 0.0005 ||
-        Math.abs(instVel) > 0.002 ||
+        Math.abs(this.target - this.pos) > 0.0004 ||
+        Math.abs(this.velocity) > 0.0002 ||
+        Math.abs(this.momentum) > 0.0001 ||
         Math.abs(this.bend.x) > 0.002 ||
         Math.abs(this.bend.v) > 0.002 ||
         this.drag.down;
@@ -850,6 +896,7 @@ export class ArcGallery {
       this.drag.t = performance.now();
       this.drag.v = 0;
       this.drag.moved = 0;
+      this.momentum = 0;
       this.syncGlobalCursor(false);
       wake();
     };
@@ -862,11 +909,12 @@ export class ArcGallery {
         try { pane.setPointerCapture(e.pointerId); } catch (_) {}
       }
       const step = Math.max(1, this.size.w + this.gap);
-      let next = this.pos - dx / step;
-      if (next < 0) next *= 0.35;
-      if (next > this.maxIndex) next = this.maxIndex + (next - this.maxIndex) * 0.35;
-      this.pos = next;
-      this.target = clamp(next, 0, this.maxIndex);
+      const dIdx = -dx / step;
+      // Seamless infinite target update during drag (zero hard boundaries!)
+      this.target += dIdx;
+      const dtSec = Math.max(0.008, (now - this.drag.t) / 1000);
+      const v = dIdx / dtSec;
+      this.drag.v += (v - this.drag.v) * 0.4;
       this.drag.x = e.clientX;
       this.drag.t = now;
       wake();
@@ -874,9 +922,9 @@ export class ArcGallery {
     const onUp = (e) => {
       if (!this.drag.down || e.pointerId !== this.drag.id) return;
       this.drag.down = false;
-      const nearest = Math.round(clamp(this.pos, 0, this.maxIndex));
-      this.activeIndex = nearest;
-      this.target = nearest;
+      // Apply smooth velocity-based release momentum into the RAF lerp loop
+      this.momentum = clamp(this.drag.v * 0.045, -0.35, 0.35);
+      this.activeIndex = this.modIndex(this.target);
       this.updateUI();
       wake();
     };
@@ -885,18 +933,32 @@ export class ArcGallery {
       this.refreshRect();
       const b = this.paneRect;
       const hit = this.hits.find((h) => h.i === idxFound);
-      const phone = this.W < 640;
-      const wrapPad = Math.max(20, (this.W - Math.min(this.W * 0.92, 1448)) * 0.5);
-      const maxShift = phone ? 0 : Math.max(0, this.W / 2 - wrapPad - this.size.w / 2);
-      const norm = this.maxIndex > 0 ? clamp(this.pos / this.maxIndex, 0, 1) : 0.5;
-      const anchorX = -maxShift * (1 - 2 * norm);
-      const xOff = hit ? hit.x : anchorX + (idxFound - this.pos) * (this.size.w + this.gap);
+      const xOff = hit ? hit.x : 0;
       return {
         left: b.left + this.W / 2 + xOff - this.size.w / 2,
         top: b.top + this.H / 2 - this.size.h / 2 + this.size.top,
         width: this.size.w,
         height: this.size.img,
       };
+    };
+
+    // Wheel & trackpad support: handles deltaX, deltaY, and diagonal gestures cleanly
+    const onWheel = (e) => {
+      if (this.reduced) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      // Natural diagonal handling: combine horizontal & vertical intent
+      const raw = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(raw) < 0.5) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const normalized = clamp(raw, -220, 220);
+      this.momentum = 0;
+      this.target += normalized / Math.max(1, this.size.w + this.gap);
+      this.activeIndex = this.modIndex(this.target);
+      this.updateUI();
+      wake();
     };
 
     const onClick = (e) => {
@@ -930,19 +992,23 @@ export class ArcGallery {
     window.addEventListener("scroll", onScroll, { passive: true });
     pane.addEventListener("pointermove", onMove, { passive: true });
     pane.addEventListener("pointerleave", onLeave, { passive: true });
-    // Dedicated horizontal touch swipe handling for genuine mobile touchscreens.
+    // Dedicated horizontal touch swipe handling with momentum for genuine mobile touchscreens.
     // Vertical touch drags pass straight through to native page scrolling.
-    const touch = { active: false, x: 0, y: 0, locked: null };
+    const touch = { active: false, x: 0, y: 0, t: 0, v: 0, locked: null };
     const onTouchStart = (e) => {
       if (this.reduced || !e.touches || e.touches.length !== 1) return;
       touch.active = true;
       touch.x = e.touches[0].clientX;
       touch.y = e.touches[0].clientY;
+      touch.t = performance.now();
+      touch.v = 0;
       touch.locked = null;
       this.drag.moved = 0;
+      this.momentum = 0;
     };
     const onTouchMove = (e) => {
       if (!touch.active || !e.touches || e.touches.length !== 1) return;
+      const now = performance.now();
       const cx = e.touches[0].clientX;
       const cy = e.touches[0].clientY;
       const dx = cx - touch.x;
@@ -955,30 +1021,30 @@ export class ArcGallery {
       e.preventDefault();
       this.drag.moved += Math.abs(dx);
       const step = Math.max(1, this.size.w + this.gap);
-      let next = this.pos - dx / step;
-      if (next < 0) next *= 0.35;
-      if (next > this.maxIndex) next = this.maxIndex + (next - this.maxIndex) * 0.35;
-      this.pos = next;
-      this.target = clamp(next, 0, this.maxIndex);
-      this.activeIndex = Math.round(this.target);
+      const dIdx = -dx / step;
+      this.target += dIdx;
+      const dtSec = Math.max(0.008, (now - touch.t) / 1000);
+      touch.v += (dIdx / dtSec - touch.v) * 0.4;
+      this.activeIndex = this.modIndex(this.target);
       this.updateUI();
       touch.x = cx;
       touch.y = cy;
+      touch.t = now;
       wake();
     };
     const onTouchEnd = () => {
       if (!touch.active) return;
       touch.active = false;
       if (touch.locked === "x") {
-        const nearest = Math.round(clamp(this.pos, 0, this.maxIndex));
-        this.activeIndex = nearest;
-        this.target = nearest;
+        this.momentum = clamp(touch.v * 0.045, -0.35, 0.35);
+        this.activeIndex = this.modIndex(this.target);
         this.updateUI();
         wake();
       }
       touch.locked = null;
     };
 
+    pane.addEventListener("wheel", onWheel, { passive: false });
     pane.addEventListener("pointerdown", onDown);
     pane.addEventListener("pointermove", onDrag);
     pane.addEventListener("pointerup", onUp);
@@ -1005,6 +1071,7 @@ export class ArcGallery {
       window.removeEventListener("scroll", onScroll);
       pane.removeEventListener("pointermove", onMove);
       pane.removeEventListener("pointerleave", onLeave);
+      pane.removeEventListener("wheel", onWheel);
       pane.removeEventListener("pointerdown", onDown);
       pane.removeEventListener("pointermove", onDrag);
       pane.removeEventListener("pointerup", onUp);
