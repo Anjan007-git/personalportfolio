@@ -386,7 +386,7 @@
         var href = card.getAttribute("href");
         var slug = card.getAttribute("data-slug") || "";
         var index = Number(card.getAttribute("data-index") || 0);
-        var media = card.querySelector(".svc-overview-media");
+        var media = card.querySelector(".svc-work-media, .svc-overview-media");
         var img = card.querySelector("img");
         if (!href || !media || !img || reduced || !window.gsap) return;
 
@@ -445,12 +445,102 @@
     });
   }
 
+  function bindCatalogControls() {
+    var list = document.getElementById("svc-catalog-list");
+    if (!list) return;
+
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-svc-filter]"));
+    var viewBtns = Array.prototype.slice.call(document.querySelectorAll("[data-svc-view]"));
+    var items = Array.prototype.slice.call(list.querySelectorAll(".svc-catalog-item"));
+    var totalEl = document.querySelector("[data-svc-total]");
+
+    function applyFilter(cat) {
+      var shown = 0;
+      items.forEach(function (li) {
+        var cats = (li.getAttribute("data-categories") || "").split("|");
+        var match = cat === "All" || cats.indexOf(cat) !== -1;
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      filterBtns.forEach(function (btn) {
+        var active = btn.getAttribute("data-svc-filter") === cat;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (totalEl) totalEl.textContent = "(" + String(shown).padStart(2, "0") + ")";
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+
+    function applyView(mode) {
+      var isList = mode === "list";
+      list.classList.toggle("is-list", isList);
+      list.classList.toggle("is-grid", !isList);
+      viewBtns.forEach(function (btn) {
+        var active = btn.getAttribute("data-svc-view") === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyFilter(btn.getAttribute("data-svc-filter") || "All");
+      });
+    });
+
+    viewBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyView(btn.getAttribute("data-svc-view") || "grid");
+      });
+    });
+
+    // Shared Menu dropdown toggle matching /work
+    var menuBtn = document.querySelector("[data-svc-menu-toggle]");
+    var menuPanel = document.getElementById("svc-site-menu-panel");
+    if (menuBtn && menuPanel && !menuBtn.__bound) {
+      menuBtn.__bound = true;
+      menuBtn.addEventListener("click", function () {
+        var open = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        menuPanel.hidden = open;
+      });
+      document.addEventListener("click", function (e) {
+        if (!menuPanel.hidden && !menuPanel.contains(e.target) && !menuBtn.contains(e.target)) {
+          menuBtn.setAttribute("aria-expanded", "false");
+          menuPanel.hidden = true;
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !menuPanel.hidden) {
+          menuBtn.setAttribute("aria-expanded", "false");
+          menuPanel.hidden = true;
+        }
+      });
+    }
+  }
+
+  function bindHeaderTone() {
+    var header = document.querySelector("header.svc-site-nav");
+    var hero = document.querySelector(".svc-hero-full");
+    if (!header || !hero) return;
+    function update() {
+      var threshold = Math.max(120, hero.offsetHeight - 64);
+      header.classList.toggle("is-on-paper", window.scrollY > threshold);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+  }
+
   function boot() {
     initScopedLenis();
     playEnterAnimation();
     setupScrollReveals();
     bindTransitions();
     bindInquiryForm();
+    bindCatalogControls();
+    bindHeaderTone();
   }
 
   window.addEventListener("pagehide", teardownLenis);

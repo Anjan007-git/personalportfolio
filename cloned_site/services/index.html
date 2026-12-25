@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Services — Anjan Prajapati</title>
-  <meta name="description" content="Digital experiences, engineered with intent. Explore services across 3D web development, creative frontend engineering, AI agent systems, and automation."/>
+  <meta name="description" content="Explore all 18 services across development, AI & automation, marketing & growth, e-commerce & integrations, and technical support."/>
   <meta name="theme-color" content="#ffffff"/>
   <meta name="color-scheme" content="light"/>
   <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="48x48"/>
@@ -12,190 +12,647 @@
   <link rel="stylesheet" href="/_next/static/css/21f01898705a7723.css"/>
   <link rel="stylesheet" href="/components/services-pages.css"/>
 </head>
-<body class="svc-page" data-service-page="overview">
-  <header class="svc-head">
-    <div class="svc-wrap svc-head-inner">
-      <a class="svc-brand" href="/">Anjan</a>
-      <nav class="svc-nav" aria-label="Services navigation">
-        <a href="/">Home</a>
-        <a href="/services" aria-current="page">Services</a>
-        <a href="/work">Work</a>
-        <a href="/contact">Contact</a>
-        <a class="svc-close-btn" href="/#services-arc" data-svc-close aria-label="Close and return to Services">
-          <span>Close</span>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8"/>
-          </svg>
-        </a>
-      </nav>
+<body class="svc-page svc-overview-page" data-service-page="overview">
+  <header data-site-nav="true" class="svc-site-nav">
+    <div class="svc-site-nav-inner">
+      <a class="svc-site-brand" href="/" aria-label="Anjan Prajapati, home">Anjan</a>
+      <div class="svc-site-menu-slot">
+        <div class="svc-site-menu" id="svc-site-menu">
+          <button type="button" class="svc-site-menu-btn" aria-expanded="false" aria-controls="svc-site-menu-panel" data-svc-menu-toggle>
+            <span class="svc-menu-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <span>Menu</span>
+            <span class="svc-menu-status"><span class="svc-menu-pulse" aria-hidden="true"></span>Turning Ideas Into Impact</span>
+          </button>
+          <nav id="svc-site-menu-panel" class="svc-site-menu-panel" aria-label="Primary" hidden>
+            <a href="/">Home</a>
+            <a href="/services" aria-current="page">Services</a>
+            <a href="/work">Work</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </div>
+      </div>
+      <a class="svc-get-in-touch" href="/contact">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0c.4 3.9 1.6 6.1 3.4 7.2.9.5 2.1.7 4.6.8-2.5.1-3.7.3-4.6.8C9.6 9.9 8.4 12.1 8 16c-.4-3.9-1.6-6.1-3.4-7.2C3.7 8.3 2.5 8.1 0 8c2.5-.1 3.7-.3 4.6-.8C6.4 6.1 7.6 3.9 8 0Z"></path></svg>
+        <span>Get in touch</span>
+      </a>
     </div>
   </header>
+
   <div class="svc-shell">
-    <main class="svc-wrap">
-      <section class="svc-overview-hero">
-        <div class="svc-overview-header">
-          <div>
-            <p class="svc-discipline" data-svc-reveal>Overview</p>
-            <h1 class="svc-title" data-svc-reveal>Services.</h1>
-          </div>
-          <p class="svc-lede" style="margin:0;max-width:34ch" data-svc-reveal>Digital experiences, engineered with intent. Select any discipline for scope, capabilities, and implementation details.</p>
+    <main class="svc-wrap svc-catalog-main">
+      <header class="svc-catalog-header" data-svc-reveal>
+        <h1 class="svc-catalog-h1">Services<span class="svc-catalog-count" data-svc-total>(18)</span></h1>
+        <p class="svc-catalog-lede">Engineering, AI systems, integrations, and growth capabilities built for real products.</p>
+      </header>
+
+      <div class="svc-toolbar" data-svc-reveal>
+        <div role="group" aria-label="Filter services by category" class="svc-filters">
+          <button type="button" class="svc-filter-btn is-active" data-svc-filter="All" aria-pressed="true">
+            <span>All</span><span class="svc-filter-count">18</span>
+          </button>
+          <button type="button" class="svc-filter-btn" data-svc-filter="Development" aria-pressed="false">
+            <span>Development</span><span class="svc-filter-count">10</span>
+          </button>
+          <button type="button" class="svc-filter-btn" data-svc-filter="AI & Automation" aria-pressed="false">
+            <span>AI & Automation</span><span class="svc-filter-count">3</span>
+          </button>
+          <button type="button" class="svc-filter-btn" data-svc-filter="Marketing & Growth" aria-pressed="false">
+            <span>Marketing & Growth</span><span class="svc-filter-count">3</span>
+          </button>
+          <button type="button" class="svc-filter-btn" data-svc-filter="E-commerce & Integrations" aria-pressed="false">
+            <span>E-commerce & Integrations</span><span class="svc-filter-count">3</span>
+          </button>
+          <button type="button" class="svc-filter-btn" data-svc-filter="Maintenance & Support" aria-pressed="false">
+            <span>Maintenance & Support</span><span class="svc-filter-count">1</span>
+          </button>
         </div>
+        <div role="group" aria-label="View mode" class="svc-view-toggle">
+          <button type="button" class="svc-view-btn is-active" data-svc-view="grid" aria-pressed="true">grid</button>
+          <button type="button" class="svc-view-btn" data-svc-view="list" aria-pressed="false">list</button>
+        </div>
+      </div>
+
+      <section class="svc-catalog-stage" aria-live="polite">
+        <ul id="svc-catalog-list" class="svc-catalog-list is-grid">
+          <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/3d-web-development" data-svc-open data-slug="3d-web-development" data-index="0">
+            <div class="svc-work-media">
+              <img src="/images/services/3d-web-dev.jpg" alt="3D Web Development" loading="eager" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">3D Web Development</h2>
+                <p class="svc-work-desc">Immersive three-dimensional web experiences using WebGL, Three.js, and custom shaders.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">01</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">3D Web Development</h2>
+                <p class="svc-list-desc">Immersive three-dimensional web experiences using WebGL, Three.js, and custom shaders.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/immersive-digital-experiences" data-svc-open data-slug="immersive-digital-experiences" data-index="1">
+            <div class="svc-work-media">
+              <img src="/images/services/immersive-digital.jpg" alt="Immersive Digital Experiences" loading="eager" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Immersive Digital Experiences</h2>
+                <p class="svc-work-desc">Interactive installations and web experiences that respond to user input in real-time.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">02</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Immersive Digital Experiences</h2>
+                <p class="svc-list-desc">Interactive installations and web experiences that respond to user input in real-time.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/creative-frontend-engineering" data-svc-open data-slug="creative-frontend-engineering" data-index="2">
+            <div class="svc-work-media">
+              <img src="/images/services/creative-frontend.jpg" alt="Creative Frontend Engineering" loading="eager" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Creative Frontend Engineering</h2>
+                <p class="svc-work-desc">Pushing the boundaries of web UI/UX with custom interactions, animations, and performance optimization.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">03</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Creative Frontend Engineering</h2>
+                <p class="svc-list-desc">Pushing the boundaries of web UI/UX with custom interactions, animations, and performance optimization.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="AI & Automation">
+          <a class="svc-work-card" href="/services/ai-agent-systems" data-svc-open data-slug="ai-agent-systems" data-index="3">
+            <div class="svc-work-media">
+              <img src="/images/services/ai-agent-systems.jpg" alt="AI Agent Systems" loading="eager" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">AI & Automation</p>
+                <h2 class="svc-work-title">AI Agent Systems</h2>
+                <p class="svc-work-desc">Custom AI-powered agents and workflows for business process automation and intelligent assistance.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">04</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">AI Agent Systems</h2>
+                <p class="svc-list-desc">Custom AI-powered agents and workflows for business process automation and intelligent assistance.</p>
+              </div>
+              <span class="svc-list-cat">AI & Automation</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="AI & Automation">
+          <a class="svc-work-card" href="/services/intelligent-workflow-automation" data-svc-open data-slug="intelligent-workflow-automation" data-index="4">
+            <div class="svc-work-media">
+              <img src="/images/services/workflow-automation.jpg" alt="Intelligent Workflow Automation" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">AI & Automation</p>
+                <h2 class="svc-work-title">Intelligent Workflow Automation</h2>
+                <p class="svc-work-desc">Automating complex business processes with smart routing, data transformation, and decision engines.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">05</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Intelligent Workflow Automation</h2>
+                <p class="svc-list-desc">Automating complex business processes with smart routing, data transformation, and decision engines.</p>
+              </div>
+              <span class="svc-list-cat">AI & Automation</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/interactive-product-experiences" data-svc-open data-slug="interactive-product-experiences" data-index="5">
+            <div class="svc-work-media">
+              <img src="/images/services/interactive-product.jpg" alt="Interactive Product Experiences" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Interactive Product Experiences</h2>
+                <p class="svc-work-desc">Product showcases and configurators that let users explore and interact with products in 3D.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">06</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Interactive Product Experiences</h2>
+                <p class="svc-list-desc">Product showcases and configurators that let users explore and interact with products in 3D.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/webgl-spatial-experiences" data-svc-open data-slug="webgl-spatial-experiences" data-index="6">
+            <div class="svc-work-media">
+              <img src="/images/services/webgl-spatial.jpg" alt="WebGL Spatial Experiences" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">WebGL Spatial Experiences</h2>
+                <p class="svc-work-desc">Spatial web applications with perspective correction, parallax, and three-dimensional data visualization.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">07</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">WebGL Spatial Experiences</h2>
+                <p class="svc-list-desc">Spatial web applications with perspective correction, parallax, and three-dimensional data visualization.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/digital-experience-engineering" data-svc-open data-slug="digital-experience-engineering" data-index="7">
+            <div class="svc-work-media">
+              <img src="/images/services/digital-experience.jpg" alt="Digital Experience Engineering" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Digital Experience Engineering</h2>
+                <p class="svc-work-desc">End-to-end digital experience design, development, and optimization across all touchpoints.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">08</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Digital Experience Engineering</h2>
+                <p class="svc-list-desc">End-to-end digital experience design, development, and optimization across all touchpoints.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/professional-website-development" data-svc-open data-slug="professional-website-development" data-index="8">
+            <div class="svc-work-media">
+              <img src="/images/services/professional-website-dev.jpg" alt="Professional Website Development" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Professional Website Development</h2>
+                <p class="svc-work-desc">Responsive, fast, and maintainable websites built around clear typography, structure, and business goals.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">09</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Professional Website Development</h2>
+                <p class="svc-list-desc">Responsive, fast, and maintainable websites built around clear typography, structure, and business goals.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/full-stack-web-development" data-svc-open data-slug="full-stack-web-development" data-index="9">
+            <div class="svc-work-media">
+              <img src="/images/services/full-stack-web-dev.jpg" alt="Full-Stack Web Development" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Full-Stack Web Development</h2>
+                <p class="svc-work-desc">End-to-end web applications combining responsive interfaces, reliable APIs, and structured data storage.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">10</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Full-Stack Web Development</h2>
+                <p class="svc-list-desc">End-to-end web applications combining responsive interfaces, reliable APIs, and structured data storage.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Development">
+          <a class="svc-work-card" href="/services/backend-engineering-development" data-svc-open data-slug="backend-engineering-development" data-index="10">
+            <div class="svc-work-media">
+              <img src="/images/services/backend-engineering.jpg" alt="Backend Engineering & Development" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Development</p>
+                <h2 class="svc-work-title">Backend Engineering & Development</h2>
+                <p class="svc-work-desc">Structured server-side systems, APIs, authentication, and database architectures built for clarity and stability.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">11</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Backend Engineering & Development</h2>
+                <p class="svc-list-desc">Structured server-side systems, APIs, authentication, and database architectures built for clarity and stability.</p>
+              </div>
+              <span class="svc-list-cat">Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="E-commerce & Integrations|Development">
+          <a class="svc-work-card" href="/services/e-commerce-development" data-svc-open data-slug="e-commerce-development" data-index="11">
+            <div class="svc-work-media">
+              <img src="/images/services/ecommerce-dev.jpg" alt="E-commerce Development" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">E-commerce & Integrations · Development</p>
+                <h2 class="svc-work-title">E-commerce Development</h2>
+                <p class="svc-work-desc">Modern online storefronts with clear product presentation, smooth cart flows, and dependable checkout systems.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">12</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">E-commerce Development</h2>
+                <p class="svc-list-desc">Modern online storefronts with clear product presentation, smooth cart flows, and dependable checkout systems.</p>
+              </div>
+              <span class="svc-list-cat">E-commerce & Integrations · Development</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="E-commerce & Integrations">
+          <a class="svc-work-card" href="/services/payment-gateway-integration" data-svc-open data-slug="payment-gateway-integration" data-index="12">
+            <div class="svc-work-media">
+              <img src="/images/services/payment-gateway.jpg" alt="Payment Gateway Integration" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">E-commerce & Integrations</p>
+                <h2 class="svc-work-title">Payment Gateway Integration</h2>
+                <p class="svc-work-desc">Reliable integration of Razorpay, Stripe, and checkout workflows with signature verification and webhook handling.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">13</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Payment Gateway Integration</h2>
+                <p class="svc-list-desc">Reliable integration of Razorpay, Stripe, and checkout workflows with signature verification and webhook handling.</p>
+              </div>
+              <span class="svc-list-cat">E-commerce & Integrations</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="E-commerce & Integrations|AI & Automation">
+          <a class="svc-work-card" href="/services/api-third-party-integrations" data-svc-open data-slug="api-third-party-integrations" data-index="13">
+            <div class="svc-work-media">
+              <img src="/images/services/api-integrations.jpg" alt="API & Third-Party Integrations" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">E-commerce & Integrations · AI & Automation</p>
+                <h2 class="svc-work-title">API & Third-Party Integrations</h2>
+                <p class="svc-work-desc">Connecting applications with external APIs, Google Workspace, AI providers, CRMs, and webhook-driven services.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">14</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">API & Third-Party Integrations</h2>
+                <p class="svc-list-desc">Connecting applications with external APIs, Google Workspace, AI providers, CRMs, and webhook-driven services.</p>
+              </div>
+              <span class="svc-list-cat">E-commerce & Integrations · AI & Automation</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Marketing & Growth">
+          <a class="svc-work-card" href="/services/digital-marketing-strategy" data-svc-open data-slug="digital-marketing-strategy" data-index="14">
+            <div class="svc-work-media">
+              <img src="/images/services/digital-marketing.jpg" alt="Digital Marketing Strategy" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Marketing & Growth</p>
+                <h2 class="svc-work-title">Digital Marketing Strategy</h2>
+                <p class="svc-work-desc">Structured digital positioning, channel planning, and conversion-focused roadmaps grounded in clear audience intent.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">15</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Digital Marketing Strategy</h2>
+                <p class="svc-list-desc">Structured digital positioning, channel planning, and conversion-focused roadmaps grounded in clear audience intent.</p>
+              </div>
+              <span class="svc-list-cat">Marketing & Growth</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Marketing & Growth">
+          <a class="svc-work-card" href="/services/performance-marketing-advertising" data-svc-open data-slug="performance-marketing-advertising" data-index="15">
+            <div class="svc-work-media">
+              <img src="/images/services/performance-marketing.jpg" alt="Performance Marketing & Advertising" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Marketing & Growth</p>
+                <h2 class="svc-work-title">Performance Marketing & Advertising</h2>
+                <p class="svc-work-desc">Focused campaign setup, landing page alignment, and tracking infrastructure for paid acquisition channels.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">16</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Performance Marketing & Advertising</h2>
+                <p class="svc-list-desc">Focused campaign setup, landing page alignment, and tracking infrastructure for paid acquisition channels.</p>
+              </div>
+              <span class="svc-list-cat">Marketing & Growth</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Marketing & Growth">
+          <a class="svc-work-card" href="/services/seo-website-growth-optimization" data-svc-open data-slug="seo-website-growth-optimization" data-index="16">
+            <div class="svc-work-media">
+              <img src="/images/services/seo-growth.jpg" alt="SEO & Website Growth Optimization" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Marketing & Growth</p>
+                <h2 class="svc-work-title">SEO & Website Growth Optimization</h2>
+                <p class="svc-work-desc">Technical SEO audits, metadata structure, Core Web Vitals improvements, and search-friendly content architecture.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">17</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">SEO & Website Growth Optimization</h2>
+                <p class="svc-list-desc">Technical SEO audits, metadata structure, Core Web Vitals improvements, and search-friendly content architecture.</p>
+              </div>
+              <span class="svc-list-cat">Marketing & Growth</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        <li class="svc-catalog-item" data-categories="Maintenance & Support">
+          <a class="svc-work-card" href="/services/website-maintenance-technical-support" data-svc-open data-slug="website-maintenance-technical-support" data-index="17">
+            <div class="svc-work-media">
+              <img src="/images/services/website-maintenance.jpg" alt="Website Maintenance & Technical Support" loading="lazy" decoding="async"/>
+            </div>
+            <div class="svc-work-tile">
+              <div class="svc-work-tile-copy">
+                <p class="svc-work-meta">Maintenance & Support</p>
+                <h2 class="svc-work-title">Website Maintenance & Technical Support</h2>
+                <p class="svc-work-desc">Ongoing bug fixes, dependency updates, performance checks, and dependable technical care for live websites.</p>
+              </div>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+            <div class="svc-list-row">
+              <span class="svc-list-num">18</span>
+              <div class="svc-list-main">
+                <h2 class="svc-list-title">Website Maintenance & Technical Support</h2>
+                <p class="svc-list-desc">Ongoing bug fixes, dependency updates, performance checks, and dependable technical care for live websites.</p>
+              </div>
+              <span class="svc-list-cat">Maintenance & Support</span>
+              <span class="svc-work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        </ul>
       </section>
-
-      <ul class="svc-overview-grid" aria-label="All services">
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/3d-web-development" data-svc-open data-slug="3d-web-development" data-index="0">
-        <div class="svc-overview-media">
-          <img src="/images/services/3d-web-dev.jpg" alt="3D Web Development" loading="eager" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>3D Web Development</h2>
-            <p>Immersive three-dimensional web experiences using WebGL, Three.js, and custom shaders.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/immersive-digital-experiences" data-svc-open data-slug="immersive-digital-experiences" data-index="1">
-        <div class="svc-overview-media">
-          <img src="/images/services/immersive-digital.jpg" alt="Immersive Digital Experiences" loading="eager" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>Immersive Digital Experiences</h2>
-            <p>Interactive installations and web experiences that respond to user input in real-time.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/creative-frontend-engineering" data-svc-open data-slug="creative-frontend-engineering" data-index="2">
-        <div class="svc-overview-media">
-          <img src="/images/services/creative-frontend.jpg" alt="Creative Frontend Engineering" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>Creative Frontend Engineering</h2>
-            <p>Pushing the boundaries of web UI/UX with custom interactions, animations, and performance optimization.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/ai-agent-systems" data-svc-open data-slug="ai-agent-systems" data-index="3">
-        <div class="svc-overview-media">
-          <img src="/images/services/ai-agent-systems.jpg" alt="AI Agent Systems" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>AI Agent Systems</h2>
-            <p>Custom AI-powered agents and workflows for business process automation and intelligent assistance.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/intelligent-workflow-automation" data-svc-open data-slug="intelligent-workflow-automation" data-index="4">
-        <div class="svc-overview-media">
-          <img src="/images/services/workflow-automation.jpg" alt="Intelligent Workflow Automation" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>Intelligent Workflow Automation</h2>
-            <p>Automating complex business processes with smart routing, data transformation, and decision engines.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/interactive-product-experiences" data-svc-open data-slug="interactive-product-experiences" data-index="5">
-        <div class="svc-overview-media">
-          <img src="/images/services/interactive-product.jpg" alt="Interactive Product Experiences" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>Interactive Product Experiences</h2>
-            <p>Product showcases and configurators that let users explore and interact with products in 3D.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/webgl-spatial-experiences" data-svc-open data-slug="webgl-spatial-experiences" data-index="6">
-        <div class="svc-overview-media">
-          <img src="/images/services/webgl-spatial.jpg" alt="WebGL Spatial Experiences" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>WebGL Spatial Experiences</h2>
-            <p>Spatial web applications with perspective correction, parallax, and three-dimensional data visualization.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-
-    <li data-svc-scroll-reveal>
-      <a class="svc-overview-card" href="/services/digital-experience-engineering" data-svc-open data-slug="digital-experience-engineering" data-index="7">
-        <div class="svc-overview-media">
-          <img src="/images/services/digital-experience.jpg" alt="Digital Experience Engineering" loading="lazy" decoding="async"/>
-        </div>
-        <div class="svc-overview-body">
-          <div>
-            <h2>Digital Experience Engineering</h2>
-            <p>End-to-end digital experience design, development, and optimization across all touchpoints.</p>
-          </div>
-          <span class="svc-work-arrow" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 11.5L11.5 4.5M5.5 4.5h6v6"/>
-            </svg>
-          </span>
-        </div>
-      </a>
-    </li>
-      </ul>
     </main>
 
     <section class="svc-cta">
@@ -212,12 +669,13 @@
     </section>
 
     <footer class="svc-foot">
-    <div class="svc-wrap svc-foot-inner">
-      <span>Anjan Prajapati</span>
-      <span><a href="/#services-arc" data-svc-close>Back to homepage Services</a> · <a href="/work">Work</a> · <a href="/contact">Contact</a></span>
-    </div>
-  </footer>
+      <div class="svc-wrap svc-foot-inner">
+        <span>Anjan Prajapati</span>
+        <span><a href="/#services-arc" data-svc-close>Back to homepage Services</a> · <a href="/work">Work</a> · <a href="/contact">Contact</a></span>
+      </div>
+    </footer>
   </div>
+
   <script src="/components/vendor/gsap.min.js" defer></script>
   <script src="/components/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/components/vendor/lenis.min.js" defer></script>
