@@ -213,6 +213,16 @@
     var serviceTitle = form.getAttribute("data-service-title") || "";
     var serviceSlug = form.getAttribute("data-service-slug") || "";
     var submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn && !submitBtn.querySelector(".svc-submit-arrow")) {
+      var labelTxt = submitBtn.textContent.trim() || "Send message";
+      submitBtn.innerHTML =
+        '<span>' + labelTxt + '</span>' +
+        '<span class="svc-submit-arrow" aria-hidden="true">' +
+          '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">' +
+            '<path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>' +
+        '</span>';
+    }
     var statusBox = document.getElementById("svc-inquiry-status");
     var isSubmitting = false;
 
@@ -276,10 +286,12 @@
       }
 
       isSubmitting = true;
-      var originalLabel = submitBtn ? submitBtn.textContent : "Send Message";
+      var labelSpan = submitBtn ? submitBtn.querySelector("span") : null;
+      var originalLabel = labelSpan ? labelSpan.textContent : (submitBtn ? submitBtn.textContent : "Send Message");
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Preparing inquiry…";
+        if (labelSpan) labelSpan.textContent = "Preparing inquiry…";
+        else submitBtn.textContent = "Preparing inquiry…";
       }
 
       var referenceId = generateReferenceId(serviceSlug);
@@ -308,7 +320,8 @@
         isSubmitting = false;
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = originalLabel;
+          if (labelSpan) labelSpan.textContent = originalLabel;
+          else submitBtn.textContent = originalLabel;
         }
 
         if (statusBox) {
@@ -638,6 +651,7 @@
     if (!disc) return;
     var labelEl = disc.querySelector("span");
     document.body.__globalCursorReady = true;
+    document.documentElement.classList.add("has-cursor");
 
     if (typeof root.showPopover === "function") {
       try { root.showPopover(); } catch (_) {}
