@@ -141,18 +141,39 @@ function makePlaceholderCanvas(w, h, top, ih, dpr) {
   return c;
 }
 
-function removeTransitionOverlay() {
+function resetServicesVisualState() {
+  transitioning = false;
   document.querySelectorAll("[data-svc-transition-overlay]").forEach((n) => n.remove());
+  const gsap = getGsap();
   const shell = document.getElementById("site-shell") || document.querySelector("main");
   if (shell && shell.__svcShifted) {
     shell.__svcShifted = false;
-    const gsap = getGsap();
-    if (gsap) gsap.set(shell, { clearProps: "transform,opacity" });
+    if (gsap) gsap.set(shell, { clearProps: "transform,opacity,pointerEvents,visibility" });
     else {
       shell.style.transform = "";
       shell.style.opacity = "";
+      shell.style.pointerEvents = "";
+      shell.style.visibility = "";
     }
   }
+  const section = document.getElementById("services-arc");
+  const stage = section ? section.querySelector(".services-arc-stage") : null;
+  [section, stage].forEach((node) => {
+    if (!node) return;
+    if (gsap) {
+      gsap.killTweensOf(node);
+      gsap.set(node, { clearProps: "transform,opacity,pointerEvents,visibility" });
+    } else {
+      node.style.transform = "";
+      node.style.opacity = "";
+      node.style.pointerEvents = "";
+      node.style.visibility = "";
+    }
+  });
+}
+
+function removeTransitionOverlay() {
+  resetServicesVisualState();
 }
 
 let transitioning = false;
@@ -368,14 +389,14 @@ export class ArcGallery {
   }
 
   modIndex(v) {
-    const n = this.items.length || 1;
-    return ((Math.round(v) % n) + n) % n;
+    return clamp(Math.round(v), 0, this.maxIndex);
   }
 
   setImmediate(idx) {
-    this.activeIndex = this.modIndex(idx);
-    this.pos = idx;
-    this.target = idx;
+    const c = clamp(idx, 0, this.maxIndex);
+    this.activeIndex = Math.round(c);
+    this.pos = c;
+    this.target = c;
     this.velocity = 0;
     this.momentum = 0;
     this.updateUI();
@@ -383,8 +404,8 @@ export class ArcGallery {
   }
 
   /**
-   * Adds vertical page scroll delta into the infinite target while inside the sticky runway,
-   * so scrolling, wheel, dragging, and arrows all share ONE unified continuous target.
+   * Adds vertical page scroll delta into the finite target while inside the sticky runway,
+   * releasing naturally at both endpoints so vertical page scroll never traps the user.
    */
   syncFromScroll() {
     if (this.isMobile || this.drag.down || !this.section) {
@@ -397,7 +418,9 @@ export class ArcGallery {
     if (!dy || Math.abs(dy) > 600) return;
     const inRunway = y >= this.sectionTop - 10 && y <= this.sectionTop + this.sectionScrollable + 10;
     if (!inRunway) return;
-    this.target += (dy / Math.max(1, this.sectionScrollable)) * this.items.length;
+    const next = clamp(this.target + (dy / Math.max(1, this.sectionScrollable)) * this.maxIndex, 0, this.maxIndex);
+    if (next === this.target) return;
+    this.target = next;
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
@@ -405,31 +428,29 @@ export class ArcGallery {
 
   scrollToIndex(dirOrTarget) {
     this.momentum = 0;
-    this.target = dirOrTarget;
+    this.target = clamp(dirOrTarget, 0, this.maxIndex);
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   step(dir) {
-    // Accumulate directly on target so rapid repeated arrow clicks glide smoothly with zero snap/reset
     this.momentum = 0;
-    this.target = Math.round(this.target) + dir;
+    this.target = clamp(Math.round(this.target) + dir, 0, this.maxIndex);
     this.activeIndex = this.modIndex(this.target);
     this.updateUI();
     if (this._wake) this._wake();
   }
 
   updateUI() {
-    const n = this.items.length || 1;
-    const idx = this.modIndex(this.target);
+    const max = this.maxIndex;
+    const progress = max > 0 ? this.target / max : 1;
     if (this.progressBar) {
-      const pct = n > 1 ? idx / (n - 1) : 1;
-      this.progressBar.style.transform = `scaleX(${clamp(pct, 0.04, 1).toFixed(4)})`;
+      this.progressBar.style.transform = `scaleX(${clamp(progress, 0.04, 1).toFixed(4)})`;
     }
-    // Never disable Prev/Next — looping is infinite and bidirectional
-    if (this.prevBtn) this.prevBtn.disabled = false;
-    if (this.nextBtn) this.nextBtn.disabled = false;
+    // Disable Prev/Next accurately at finite endpoints
+    if (this.prevBtn) this.prevBtn.disabled = this.target <= 0.01;
+    if (this.nextBtn) this.nextBtn.disabled = this.target >= max - 0.01;
   }
 
   /**
@@ -683,17 +704,27 @@ export class ArcGallery {
       then = now;
       const { curve, split, parallax, ratio, radius } = this.opts;
 
-      // Apply decaying release momentum into target when not dragging
+      // Apply decaying release momentum into target when not dragging (clamped to finite range)
       if (!this.drag.down && Math.abs(this.momentum) > 0.0001) {
         this.target += this.momentum;
-        this.momentum *= Math.pow(0.92, dt * 60);
-        if (Math.abs(this.momentum) <= 0.0001) this.momentum = 0;
+        if (this.target <= 0) {
+          this.target = 0;
+          this.momentum = 0;
+        } else if (this.target >= this.maxIndex) {
+          this.target = this.maxIndex;
+          this.momentum = 0;
+        } else {
+          this.momentum *= Math.pow(0.92, dt * 60);
+          if (Math.abs(this.momentum) <= 0.0001) this.momentum = 0;
+        }
       }
+      this.target = clamp(this.target, 0, this.maxIndex);
 
-      // Smooth continuous lerp toward target
+      // Smooth continuous lerp toward finite target
       const prevPosLocal = this.pos;
       const lerpFactor = this.reduced ? 1 : 0.08;
       this.pos += (this.target - this.pos) * lerpFactor;
+      this.pos = clamp(this.pos, 0, this.maxIndex);
       this.velocity = this.pos - prevPosLocal;
 
       const idxNow = this.modIndex(this.target);
@@ -736,12 +767,9 @@ export class ArcGallery {
 
       const since = this.reduced ? 99 : (performance.now() - this.born) / 1000;
 
-      // Seamless infinite bidirectional loop using modular arithmetic (zero cloned DOM nodes!)
-      const base = Math.floor(this.pos);
-      const reach = Math.ceil((this.W / 2 + this.size.w) / stepPx) + 1;
-      for (let k = base - reach; k <= base + reach; k++) {
-        const i = ((k % n) + n) % n;
-        const x = (k - this.pos) * stepPx;
+      // Finite sequence: stops cleanly at card 0 and card n-1 (zero infinite wrapping)
+      for (let i = 0; i < n; i++) {
+        const x = (i - this.pos) * stepPx;
         if (Math.abs(x) > this.W / 2 + this.size.w * 1.2) continue;
         const t = clamp((since - 0.04 - ((x + this.W / 2) / Math.max(1, this.W)) * 0.3) / 0.8);
         const rv = 1 - (1 - t) ** 3;
@@ -910,8 +938,7 @@ export class ArcGallery {
       }
       const step = Math.max(1, this.size.w + this.gap);
       const dIdx = -dx / step;
-      // Seamless infinite target update during drag (zero hard boundaries!)
-      this.target += dIdx;
+      this.target = clamp(this.target + dIdx, 0, this.maxIndex);
       const dtSec = Math.max(0.008, (now - this.drag.t) / 1000);
       const v = dIdx / dtSec;
       this.drag.v += (v - this.drag.v) * 0.4;
@@ -942,20 +969,31 @@ export class ArcGallery {
       };
     };
 
-    // Wheel & trackpad support: handles deltaX, deltaY, and diagonal gestures cleanly
+    // Wheel & trackpad support: finite [0, maxIndex] — releases vertical page scroll immediately at endpoints!
     const onWheel = (e) => {
       if (this.reduced) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
       const dx = e.deltaX * unit;
       const dy = e.deltaY * unit;
-      // Natural diagonal handling: combine horizontal & vertical intent
-      const raw = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      const isHoriz = Math.abs(dx) > Math.abs(dy);
+      const raw = isHoriz ? dx : dy;
       if (Math.abs(raw) < 0.5) return;
+
+      const atStart = this.target <= 0.001;
+      const atEnd = this.target >= this.maxIndex - 0.001;
+      // At either endpoint on vertical scroll, do NOT intercept — release native page scroll immediately!
+      if (!isHoriz && ((raw > 0 && atEnd) || (raw < 0 && atStart))) {
+        return;
+      }
+      if (isHoriz && ((raw > 0 && atEnd) || (raw < 0 && atStart))) {
+        return;
+      }
+
       e.preventDefault();
       e.stopPropagation();
       const normalized = clamp(raw, -220, 220);
       this.momentum = 0;
-      this.target += normalized / Math.max(1, this.size.w + this.gap);
+      this.target = clamp(this.target + normalized / Math.max(1, this.size.w + this.gap), 0, this.maxIndex);
       this.activeIndex = this.modIndex(this.target);
       this.updateUI();
       wake();
@@ -983,8 +1021,14 @@ export class ArcGallery {
     };
 
     const onPageShow = () => {
-      transitioning = false;
-      removeTransitionOverlay();
+      resetServicesVisualState();
+      this.drag.down = false;
+      this.momentum = 0;
+      this.updateUI();
+      wake();
+    };
+    const onPageHide = () => {
+      resetServicesVisualState();
     };
 
     consumeReturnState(this);
@@ -1022,7 +1066,7 @@ export class ArcGallery {
       this.drag.moved += Math.abs(dx);
       const step = Math.max(1, this.size.w + this.gap);
       const dIdx = -dx / step;
-      this.target += dIdx;
+      this.target = clamp(this.target + dIdx, 0, this.maxIndex);
       const dtSec = Math.max(0.008, (now - touch.t) / 1000);
       touch.v += (dIdx / dtSec - touch.v) * 0.4;
       this.activeIndex = this.modIndex(this.target);
@@ -1056,6 +1100,7 @@ export class ArcGallery {
     el.addEventListener("click", onClick);
     if (this.section) this.section.addEventListener("keydown", onKey);
     window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pagehide", onPageHide);
 
     this.cleanups.push(() => {
       window.clearTimeout(revealTimer);
@@ -1083,6 +1128,7 @@ export class ArcGallery {
       el.removeEventListener("click", onClick);
       if (this.section) this.section.removeEventListener("keydown", onKey);
       window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pagehide", onPageHide);
       textures.forEach((t) => gl.deleteTexture(t));
       photos.forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(vbo);
