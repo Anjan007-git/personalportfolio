@@ -658,14 +658,157 @@
 
     function applyView(mode) {
       var isList = mode === "list";
-      list.classList.toggle("is-list", isList);
-      list.classList.toggle("is-grid", !isList);
-      viewBtns.forEach(function (btn) {
-        var active = btn.getAttribute("data-svc-view") === mode;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      if (window.gsap) window.gsap.killTweensOf(list);
+      function swap() {
+        list.classList.toggle("is-list", isList);
+        list.classList.toggle("is-grid", !isList);
+        list.classList.remove("has-hover");
+        items.forEach(function (li) {
+          var c = li.querySelector(".svc-work-card");
+          if (c) c.classList.remove("is-row-hovered");
+        });
+        viewBtns.forEach(function (btn) {
+          var active = btn.getAttribute("data-svc-view") === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        if (!isList && hidePreview) hidePreview();
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      }
+      if (reduced || !window.gsap) {
+        swap();
+        return;
+      }
+      window.gsap.to(list, {
+        opacity: 0,
+        y: 8,
+        duration: 0.14,
+        ease: "power2.in",
+        onComplete: function () {
+          swap();
+          window.gsap.fromTo(
+            list,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", clearProps: "transform,opacity" }
+          );
+        }
       });
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+
+    // Floating cursor-following List image preview (exact /work module 50951 behavior)
+    var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var hidePreview = null;
+    if (canHover) {
+      var preview = document.createElement("div");
+      preview.className = "svc-list-preview";
+      preview.setAttribute("aria-hidden", "true");
+      var imgA = document.createElement("img");
+      var imgB = document.createElement("img");
+      preview.appendChild(imgA);
+      preview.appendChild(imgB);
+      document.body.appendChild(preview);
+
+      var frontImg = imgA;
+      var backImg = imgB;
+      var currentSrc = "";
+      var previewSeq = 0;
+      var visiblePreview = false;
+      var px = -400, py = -400, tx = -400, ty = -400;
+      var pRaf = 0;
+
+      function tickPreview() {
+        px += (tx - px) * 0.22;
+        py += (ty - py) * 0.22;
+        var scale = visiblePreview ? 1 : 0.86;
+        var rot = visiblePreview ? 0 : -3;
+        preview.style.transform =
+          "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) scale(" + scale + ") rotate(" + rot + "deg)";
+        if (Math.abs(tx - px) > 0.2 || Math.abs(ty - py) > 0.2) {
+          pRaf = requestAnimationFrame(tickPreview);
+        } else {
+          pRaf = 0;
+        }
+      }
+
+      function movePreview(e) {
+        var pw = preview.offsetWidth || 340;
+        var ph = preview.offsetHeight || 255;
+        var x = e.clientX + 36;
+        var y = e.clientY - 120;
+        if (x + pw > window.innerWidth - 16) x = e.clientX - pw - 28;
+        if (y < 16) y = 16;
+        if (y + ph > window.innerHeight - 16) y = window.innerHeight - ph - 16;
+        tx = x;
+        ty = y;
+        if (!visiblePreview) { px = tx; py = ty; }
+        if (!pRaf) pRaf = requestAnimationFrame(tickPreview);
+      }
+
+      function showPreview(src) {
+        if (!src || !list.classList.contains("is-list")) return;
+        visiblePreview = true;
+        preview.classList.add("is-visible");
+        if (src === currentSrc) return;
+        currentSrc = src;
+        var seq = ++previewSeq;
+
+        // Cross-fade keeping previous decoded image visible (zero black rectangle, zero stale callback race!)
+        var loader = new Image();
+        loader.src = src;
+        function swapLayer() {
+          if (seq !== previewSeq || currentSrc !== src) return;
+          backImg.src = src;
+          backImg.classList.add("is-active");
+          frontImg.classList.remove("is-active");
+          var tmp = frontImg;
+          frontImg = backImg;
+          backImg = tmp;
+        }
+        if (loader.complete && loader.naturalWidth > 0) {
+          swapLayer();
+        } else if (typeof loader.decode === "function") {
+          loader.decode().then(swapLayer).catch(swapLayer);
+        } else {
+          loader.addEventListener("load", swapLayer, { once: true });
+        }
+      }
+
+      hidePreview = function () {
+        visiblePreview = false;
+        preview.classList.remove("is-visible");
+        list.classList.remove("has-hover");
+        items.forEach(function (li) {
+          var c = li.querySelector(".svc-work-card");
+          if (c) c.classList.remove("is-row-hovered");
+        });
+      };
+
+      list.addEventListener("pointermove", function (e) {
+        if (!list.classList.contains("is-list")) return;
+        movePreview(e);
+      }, { passive: true });
+      list.addEventListener("pointerleave", hidePreview, { passive: true });
+
+      items.forEach(function (li) {
+        var card = li.querySelector(".svc-work-card");
+        var img = li.querySelector("img");
+        if (!card || !img) return;
+        var src = img.getAttribute("src");
+        card.addEventListener("pointerenter", function (e) {
+          if (!list.classList.contains("is-list")) return;
+          list.classList.add("has-hover");
+          items.forEach(function (other) {
+            var oc = other.querySelector(".svc-work-card");
+            if (oc) oc.classList.toggle("is-row-hovered", oc === card);
+          });
+          movePreview(e);
+          showPreview(src);
+        }, { passive: true });
+        card.addEventListener("focus", function () {
+          if (!list.classList.contains("is-list")) return;
+          showPreview(src);
+        }, { passive: true });
+      });
     }
 
     filterBtns.forEach(function (btn) {
@@ -821,13 +964,73 @@
     var tx = x;
     var ty = y;
     var visible = false;
+    var morphEl = null;
+    var mx = 0;
+    var my = 0;
     var raf = 0;
 
+    function setVar(name, val) {
+      disc.style.setProperty(name, val);
+    }
+
+    function clearMorph() {
+      morphEl = null;
+      disc.style.removeProperty("--w");
+      disc.style.removeProperty("--h");
+      disc.style.removeProperty("--r");
+    }
+
+    function setState(state, text) {
+      if (state !== "morph") clearMorph();
+      disc.setAttribute("data-state", state);
+      if (labelEl) labelEl.textContent = text || "";
+    }
+
+    function shouldMorph(el) {
+      if (!el || el.matches(":disabled")) return false;
+      if (el.hasAttribute("data-cursor-morph")) return true;
+      var r = el.getBoundingClientRect();
+      if (r.height > 96 || r.width > 520 || r.height < 8) return false;
+      var cs = getComputedStyle(el);
+      var hasBg = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor);
+      var hasBorder = parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderLeftWidth) > 0;
+      return hasBg || hasBorder;
+    }
+
+    function enterMorph(el) {
+      if (el === morphEl) return;
+      var r = el.getBoundingClientRect();
+      morphEl = el;
+      mx = r.left + r.width / 2;
+      my = r.top + r.height / 2;
+      var cs = getComputedStyle(el);
+      var br = cs.borderTopLeftRadius || "0px";
+      var rad = br.endsWith("%") ? (parseFloat(br) / 100) * Math.min(r.width, r.height) : parseFloat(br) || 0;
+      var finalR = Math.min(rad || 8, r.height / 2) + 6;
+      setVar("--w", (r.width + 12).toFixed(1) + "px");
+      setVar("--h", (r.height + 12).toFixed(1) + "px");
+      setVar("--r", finalR.toFixed(1) + "px");
+      disc.setAttribute("data-state", "morph");
+      if (labelEl) labelEl.textContent = "";
+    }
+
     function tick() {
-      x += (tx - x) * 0.22;
-      y += (ty - y) * 0.22;
+      if (morphEl) {
+        x += (mx - x) * 0.3;
+        y += (my - y) * 0.3;
+      } else {
+        x += (tx - x) * 0.24;
+        y += (ty - y) * 0.24;
+      }
+      if (disc.getAttribute("data-state") === "label") {
+        var shouldFlip = tx > window.innerWidth - 240;
+        if (shouldFlip) disc.setAttribute("data-flip", "");
+        else disc.removeAttribute("data-flip");
+      }
       root.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-      if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) {
+      var gx = morphEl ? mx : tx;
+      var gy = morphEl ? my : ty;
+      if (Math.abs(gx - x) > 0.1 || Math.abs(gy - y) > 0.1) {
         raf = requestAnimationFrame(tick);
       } else {
         raf = 0;
@@ -836,11 +1039,6 @@
 
     function wakeCursor() {
       if (!raf) raf = requestAnimationFrame(tick);
-    }
-
-    function setState(state, text) {
-      disc.setAttribute("data-state", state);
-      if (labelEl) labelEl.textContent = text || "";
     }
 
     window.addEventListener("pointermove", function (e) {
@@ -853,27 +1051,49 @@
         y = ty;
         root.style.opacity = "1";
       }
-      var target = e.target && e.target.closest ? e.target.closest("[data-cursor], [data-svc-open], a, button, input, textarea, select") : null;
-      if (target) {
-        var customLabel = target.getAttribute("data-cursor");
-        if (customLabel) {
-          setState("label", customLabel);
-        } else if (target.matches("[data-svc-open]")) {
-          setState("label", "VIEW SERVICE");
-        } else if (target.matches("input, textarea, select")) {
-          setState("dot", "");
-        } else {
-          setState("dot", "");
-        }
-      } else {
-        setState("dot", "");
-      }
       wakeCursor();
     }, { passive: true });
 
+    document.addEventListener("pointerover", function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest("input, textarea, select, [contenteditable], [data-cursor-dot]")) {
+        setState("dot", "");
+        wakeCursor();
+        return;
+      }
+      var morphTarget = target.closest("a, button, [role='button'], [data-cursor-morph]");
+      if (morphTarget && shouldMorph(morphTarget)) {
+        enterMorph(morphTarget);
+        wakeCursor();
+        return;
+      }
+      var labelTarget = target.closest("[data-cursor], [data-svc-open]");
+      if (labelTarget) {
+        var customLabel = labelTarget.getAttribute("data-cursor");
+        setState("label", customLabel || "VIEW SERVICE");
+        wakeCursor();
+        return;
+      }
+      if (target.closest("a, button, [role='button'], summary, label")) {
+        setState("link", "");
+        wakeCursor();
+        return;
+      }
+      setState("dot", "");
+      wakeCursor();
+    }, { passive: true });
+
+    window.addEventListener("pointerdown", function () { disc.setAttribute("data-pressed", "1"); }, { passive: true });
+    window.addEventListener("pointerup", function () { disc.removeAttribute("data-pressed"); }, { passive: true });
+
     document.addEventListener("pointerleave", function () {
       visible = false;
+      clearMorph();
       root.style.opacity = "0";
+    }, { passive: true });
+    document.addEventListener("pointerenter", function () {
+      if (visible) root.style.opacity = "1";
     }, { passive: true });
   }
 
