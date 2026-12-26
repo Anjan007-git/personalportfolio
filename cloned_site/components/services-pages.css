@@ -1319,9 +1319,9 @@ body.svc-page {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  border-radius: 14px;
-  background: rgba(10, 10, 10, 0.055);
-  padding: 1.35rem 1.5rem;
+  border-radius: var(--radius-tile, 12px);
+  background: rgba(5, 5, 5, 0.07);
+  padding: 1.5rem;
 }
 
 .svc-work-tile-copy {
@@ -1357,11 +1357,11 @@ body.svc-page {
   overflow: hidden;
 }
 
-/* LIST VIEW — clean editorial table rows */
+/* LIST VIEW — EXACT /work editorial rows (module 73913) */
 .svc-catalog-list.is-list {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  border-top: 1px solid var(--line, rgba(10, 10, 10, 0.12));
 }
 
 .svc-catalog-list.is-list .svc-work-media,
@@ -1369,30 +1369,35 @@ body.svc-page {
   display: none;
 }
 
+.svc-catalog-list.is-list .svc-catalog-item {
+  border-bottom: 1px solid var(--line, rgba(10, 10, 10, 0.12));
+}
+
 .svc-list-row {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem 1.5rem;
+  align-items: baseline;
+  gap: 0 1rem;
   padding: 1.5rem 0;
-  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
-  transition: border-color 200ms ease;
+  transition: opacity 300ms ease;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .svc-list-row {
-    grid-template-columns: 3.5rem minmax(0, 1.6fr) minmax(0, 1fr) auto;
+    grid-template-columns: 4rem minmax(0, 1fr) 16rem 4rem;
+    padding: 2rem 0;
   }
 }
 
-.svc-work-card:hover .svc-list-row {
-  border-color: #e8363c;
+.svc-catalog-list.is-list.has-hover .svc-work-card:not(.is-row-hovered) .svc-list-row {
+  opacity: 0.35;
 }
 
 .svc-list-num {
-  font-size: 0.8125rem;
+  font-family: var(--font-mono, "Geist Mono", ui-monospace, monospace);
+  font-size: var(--fs-meta, 0.75rem);
   font-variant-numeric: tabular-nums;
-  color: #5c5c5c;
+  color: var(--muted, #6b6b6b);
 }
 
 .svc-list-main {
@@ -1401,36 +1406,94 @@ body.svc-page {
 
 .svc-list-title {
   margin: 0;
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-size: clamp(1.75rem, 4.4vw, 4rem);
   font-weight: 500;
-  letter-spacing: -0.03em;
-  color: #0a0a0a;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-ink, #050505);
+  transition: transform 500ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.svc-work-card:hover .svc-list-title {
+  transform: translateX(12px);
 }
 
 .svc-list-desc {
-  margin: 0.3rem 0 0;
-  font-size: 0.9375rem;
-  color: #5c5c5c;
-  max-width: 52ch;
+  display: none;
 }
 
 .svc-list-cat {
   display: none;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #5c5c5c;
+  font-size: 0.9375rem;
+  color: var(--muted, #6b6b6b);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .svc-list-cat {
     display: block;
   }
 }
 
-.svc-work-card:hover .svc-work-arrow {
-  background: #e8363c;
+.svc-catalog-list.is-list .svc-work-arrow {
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--muted, #6b6b6b);
+  justify-self: end;
+  transition: color 240ms ease, transform 300ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.svc-catalog-list.is-list .svc-work-card:hover .svc-work-arrow {
+  background: transparent;
+  color: var(--color-ember, #e8363c);
   transform: translate(2px, -2px);
+}
+
+/* Floating cursor-following List preview matching /work (module 50951) */
+.svc-catalog-stage {
+  position: relative;
+}
+
+.svc-list-preview {
+  pointer-events: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  width: min(380px, 30vw);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-tile, 12px);
+  overflow: hidden;
+  background: var(--color-ink, #050505);
+  box-shadow: 0 28px 60px -18px rgba(5, 5, 5, 0.32);
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0) scale(0.86) rotate(-3deg);
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.svc-list-preview.is-visible {
+  opacity: 1;
+}
+
+.svc-list-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.svc-list-preview img.is-active {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .svc-list-preview {
+    display: none !important;
+  }
 }
 
 /* Minimal Footer */
