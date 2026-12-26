@@ -72,8 +72,11 @@
     }
   }
 
+  /* Exact smooth easing matching project transition spec */
+  var EASE_CSS = "cubic-bezier(0.76, 0, 0.24, 1)";
+  var EASE_GSAP = "power4.inOut";
+
   function playEnterAnimation() {
-    var gsap = window.gsap;
     var heroImg = document.querySelector(".svc-hero-full-bg img");
     var slug = document.body.getAttribute("data-service-slug") || "";
     var activeIndexAttr = document.body.getAttribute("data-service-index");
@@ -88,47 +91,69 @@
       document.body.dataset.returnIndex = activeIndexAttr;
     }
 
-    // Never hide the hero image while JS initializes
-    if (heroImg) heroImg.style.opacity = "1";
-
-    if (reduced || !gsap) return;
-
-    // Exact editorial reveal order:
-    // 1. Back to Services pill  2. Category label  3. Main heading  4. Subtitle
-    var orderedReveal = [
+    var revealEls = [
       document.querySelector(".svc-hero-back"),
       document.querySelector(".svc-hero-full-eyebrow"),
       document.querySelector(".svc-hero-full-title"),
       document.querySelector(".svc-hero-full-lede")
     ].filter(Boolean);
 
-    if (!orderedReveal.length) {
-      orderedReveal = Array.prototype.slice.call(document.querySelectorAll("[data-svc-reveal]"));
+    if (!revealEls.length) {
+      revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-svc-reveal]"));
     }
 
-    if (orderedReveal.length) {
-      gsap.fromTo(
-        orderedReveal,
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.5,
-          stagger: 0.15,
-          ease: "power3.out",
-          clearProps: "transform,opacity"
-        }
-      );
+    var revealed = false;
+    function revealAll() {
+      if (revealed) return;
+      revealed = true;
+      if (heroImg) {
+        heroImg.style.opacity = "1";
+        heroImg.style.transition = "opacity 260ms ease";
+      }
+      if (!revealEls.length) return;
+      if (reduced || !window.gsap) {
+        revealEls.forEach(function (el) {
+          el.style.opacity = "1";
+          el.style.transform = "translate3d(0,0,0)";
+        });
+        return;
+      }
+      window.gsap.to(revealEls, {
+        y: 0,
+        opacity: 1,
+        duration: 0.56,
+        ease: EASE_GSAP,
+        clearProps: "transform,opacity"
+      });
     }
 
-    // Subtle settle on hero scrim so arrival matches the completed full-bleed FLIP frame seamlessly
-    var scrim = document.querySelector(".svc-hero-full-scrim");
-    if (state && scrim) {
-      gsap.fromTo(
-        scrim,
-        { opacity: 0.25 },
-        { opacity: 1, duration: 0.5, ease: "power2.out", clearProps: "opacity" }
-      );
+    // If hero image is NOT yet cached/complete, wait smoothly for decode (with error/timeout safety)
+    if (heroImg && !(heroImg.complete && heroImg.naturalWidth > 0)) {
+      if (!reduced) {
+        revealEls.forEach(function (el) {
+          el.style.opacity = "0";
+          el.style.transform = "translate3d(0,20px,0)";
+        });
+      }
+      var safety = setTimeout(revealAll, 1400);
+      if (typeof heroImg.decode === "function") {
+        heroImg.decode()
+          .then(function () { clearTimeout(safety); revealAll(); })
+          .catch(function () { clearTimeout(safety); revealAll(); });
+      } else {
+        heroImg.addEventListener("load", function () { clearTimeout(safety); revealAll(); }, { once: true });
+        heroImg.addEventListener("error", function () { clearTimeout(safety); revealAll(); }, { once: true });
+      }
+      return;
+    }
+
+    // Image is already loaded/cached: reveal hero content together cleanly right away!
+    if (heroImg) heroImg.style.opacity = "1";
+    if (!reduced && window.gsap && revealEls.length) {
+      window.gsap.set(revealEls, { opacity: 0, y: 20 });
+      requestAnimationFrame(revealAll);
+    } else {
+      revealAll();
     }
   }
 
@@ -412,25 +437,44 @@
       });
     });
 
-    // Hover preloading cache so images are already decoded on click
+    // Shared image preload/cache mechanism — prioritizes hovered/focused cards;
+    // on desktop gently warms the top 6 visible cards without wasting bandwidth on mobile.
     var preloaded = {};
     function preloadImage(src) {
       if (!src || preloaded[src]) return;
       preloaded[src] = true;
       var i = new Image();
-      i.decoding = "async";
+      i.decoding = "sync";
       i.src = src;
       if (typeof i.decode === "function") i.decode().catch(function () {});
     }
 
+    var isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var allCards = Array.prototype.slice.call(document.querySelectorAll("[data-svc-open]"));
+    if (!isCoarse && allCards.length) {
+      var warmCount = Math.min(6, allCards.length);
+      var warm = function () {
+        for (var k = 0; k < warmCount; k++) {
+          var im = allCards[k].querySelector("img");
+          if (im) preloadImage(im.getAttribute("src"));
+        }
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(warm, { timeout: 600 });
+      } else {
+        setTimeout(warm, 200);
+      }
+    }
+
     var isTransitioning = false;
 
-    // Overview cards -> detail pages with GPU-only FLIP shared-element transition
-    document.querySelectorAll("[data-svc-open]").forEach(function (card) {
+    // Overview cards -> detail pages with GPU-only FLIP shared-element transition (zero white/black flash)
+    allCards.forEach(function (card) {
       var cardImg = card.querySelector("img");
       if (cardImg) {
         var srcHint = cardImg.getAttribute("src");
         card.addEventListener("pointerenter", function () { preloadImage(srcHint); }, { passive: true });
+        card.addEventListener("touchstart", function () { preloadImage(srcHint); }, { passive: true });
         card.addEventListener("focus", function () { preloadImage(srcHint); }, { passive: true });
       }
 
@@ -511,7 +555,7 @@
             }
           });
           if (catalogShell) {
-            tl.to(catalogShell, { scale: 0.96, opacity: 0.08, duration: 0.55, ease: "power3.inOut" }, 0);
+            tl.to(catalogShell, { scale: 0.98, opacity: 0.22, duration: 0.52, ease: "power4.inOut" }, 0);
           }
           tl.to(clone, {
             x: 0,
@@ -519,7 +563,7 @@
             scaleX: 1,
             scaleY: 1,
             clipPath: "inset(0px round 0px)",
-            duration: 0.7,
+            duration: 0.58,
             ease: "power4.inOut"
           }, 0);
         }
@@ -641,26 +685,116 @@
   function bindGlobalMenu() {
     var menuRoot = document.getElementById("site-menu");
     var menuBtn = menuRoot ? menuRoot.querySelector('button[aria-controls="site-menu"]') : document.querySelector("[data-svc-menu-toggle]");
-    var menuPanel = document.getElementById("site-menu-panel") || document.getElementById("svc-site-menu-panel");
-    if (!menuBtn || !menuPanel || menuBtn.__bound) return;
+    if (!menuBtn || menuBtn.__bound) return;
     menuBtn.__bound = true;
 
-    menuBtn.addEventListener("click", function () {
-      var open = menuBtn.getAttribute("aria-expanded") === "true";
-      menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
-      menuPanel.hidden = open;
-    });
-    document.addEventListener("click", function (e) {
-      if (!menuPanel.hidden && !menuPanel.contains(e.target) && !menuBtn.contains(e.target)) {
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuPanel.hidden = true;
+    // Remove any legacy small dropdown panel if present in cached HTML
+    var legacyPanel = document.getElementById("site-menu-panel") || document.getElementById("svc-site-menu-panel");
+    if (legacyPanel) legacyPanel.remove();
+
+    var NAV_LINKS = [
+      { href: "/", label: "Home", num: "01" },
+      { href: "/work", label: "Work", num: "02" },
+      { href: "/about", label: "About", num: "03" },
+      { href: "/contact", label: "Contact", num: "04" }
+    ];
+
+    var overlay = null;
+    var isOpen = false;
+
+    function buildOverlay() {
+      if (overlay) return overlay;
+      var path = window.location.pathname || "/";
+      overlay = document.createElement("div");
+      overlay.id = "svc-fullscreen-menu";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Menu");
+      overlay.className = "svc-fs-menu tone-ink";
+
+      var linksHtml = NAV_LINKS.map(function (item) {
+        var active = item.href === "/" ? path === "/" : path.indexOf(item.href) === 0;
+        return (
+          '<li class="svc-fs-menu-item">' +
+            '<a class="svc-fs-menu-link' + (active ? " is-current" : "") + '" href="' + item.href + '"' +
+              (active ? ' aria-current="page"' : "") + ' data-cursor="Go">' +
+              '<span class="svc-fs-menu-num">' + item.num + '</span>' +
+              '<span class="svc-fs-menu-label">' + item.label + '</span>' +
+              (active ? '<span class="svc-fs-menu-dot" aria-hidden="true"></span>' : "") +
+            '</a>' +
+          '</li>'
+        );
+      }).join("");
+
+      overlay.innerHTML =
+        '<div class="svc-fs-menu-inner">' +
+          '<div class="svc-fs-menu-top">' +
+            '<span class="svc-fs-menu-brand">Menu</span>' +
+            '<button type="button" class="svc-fs-menu-close" data-fs-close aria-label="Close menu">' +
+              '<span>Close</span>' +
+              '<svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke-linecap="round"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<nav aria-label="Primary" class="svc-fs-menu-nav">' +
+            '<ul class="svc-fs-menu-list">' + linksHtml + '</ul>' +
+          '</nav>' +
+          '<div class="svc-fs-menu-foot">' +
+            '<div class="svc-fs-menu-hello">' +
+              '<span class="svc-fs-menu-meta">Say hello</span>' +
+              '<a class="svc-fs-menu-email" href="mailto:anjanp93722@gmail.com">anjanp93722@gmail.com</a>' +
+            '</div>' +
+            '<ul class="svc-fs-menu-socials">' +
+              '<li><a href="https://github.com/Anjan007-git" target="_blank" rel="noopener noreferrer">GitHub</a></li>' +
+              '<li><a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      // Dim non-hovered siblings matching real global Menu overlay
+      var linkEls = Array.prototype.slice.call(overlay.querySelectorAll(".svc-fs-menu-link"));
+      var navList = overlay.querySelector(".svc-fs-menu-list");
+      linkEls.forEach(function (lnk) {
+        lnk.addEventListener("pointerenter", function () {
+          linkEls.forEach(function (other) { other.classList.toggle("is-dimmed", other !== lnk); });
+        });
+      });
+      if (navList) {
+        navList.addEventListener("pointerleave", function () {
+          linkEls.forEach(function (other) { other.classList.remove("is-dimmed"); });
+        });
       }
-    });
+
+      overlay.querySelector("[data-fs-close]").addEventListener("click", closeMenu);
+      return overlay;
+    }
+
+    function openMenu() {
+      if (isOpen) return;
+      isOpen = true;
+      var ov = buildOverlay();
+      menuBtn.setAttribute("aria-expanded", "true");
+      ov.classList.add("is-open");
+      if (lenisInstance) try { lenisInstance.stop(); } catch (_) {}
+      document.documentElement.style.overflow = "hidden";
+      var firstLink = ov.querySelector(".svc-fs-menu-link");
+      if (firstLink) setTimeout(function () { firstLink.focus({ preventScroll: true }); }, 280);
+    }
+
+    function closeMenu() {
+      if (!isOpen || !overlay) return;
+      isOpen = false;
+      menuBtn.setAttribute("aria-expanded", "false");
+      overlay.classList.remove("is-open");
+      if (lenisInstance) try { lenisInstance.start(); } catch (_) {}
+      document.documentElement.style.overflow = "";
+      menuBtn.focus({ preventScroll: true });
+    }
+
+    menuBtn.addEventListener("click", openMenu);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !menuPanel.hidden) {
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuPanel.hidden = true;
-      }
+      if (e.key === "Escape" && isOpen) closeMenu();
     });
   }
 
