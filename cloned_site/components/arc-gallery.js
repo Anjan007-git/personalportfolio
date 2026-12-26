@@ -1211,8 +1211,8 @@ export function mountArcGallery(pane) {
     window.__arcGallery = null;
   }
 
-  Promise.all([loadScriptOnce("/components/vendor/gsap.min.js").catch(() => undefined), loadServices()])
-    .then(([, items]) => {
+  loadServices()
+    .then((items) => {
       if (!document.body.contains(pane)) return;
       if (pane.__arcInstance && !pane.__arcInstance.disposed) return;
 

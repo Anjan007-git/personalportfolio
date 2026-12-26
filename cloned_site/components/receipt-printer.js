@@ -380,7 +380,6 @@
           '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>' +
         '</button>' +
       '</div>' +
-      '<button type="button" class="rp-sound-btn" data-rp-sound aria-label="Turn sound off" aria-pressed="false"></button>' +
       '<div class="rp-stage">' +
         '<div class="rp-slot-clip">' +
           '<div class="rp-strip-handle" role="button" tabindex="0" aria-label="Receipt. Pull it, or press Enter, to tear it off.">' +
@@ -409,18 +408,10 @@
     state.led = overlay.querySelector("[data-rp-led]");
     state.printBtn = overlay.querySelector("[data-rp-print]");
     state.hint = overlay.querySelector("[data-rp-hint]");
-    state.soundBtn = overlay.querySelector("[data-rp-sound]");
-    updateSoundIcon();
 
     overlay.querySelector("[data-rp-close]").addEventListener("click", close);
     overlay.querySelector("[data-rp-browser-print]").addEventListener("click", function () {
       window.print();
-    });
-    state.soundBtn.addEventListener("click", function () {
-      muted = !muted;
-      if (master) master.gain.value = muted ? 0 : 1;
-      updateSoundIcon();
-      if (!muted) { sfx.unlock(); sfx.button(); }
     });
     state.printBtn.addEventListener("click", function () {
       sfx.unlock();
