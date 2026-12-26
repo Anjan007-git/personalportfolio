@@ -108,8 +108,7 @@
 
   function mountPane(pane) {
     ensureStylesheet('/components/arc-gallery.css');
-    ensureScript('/components/vendor/gsap.min.js', false)
-      .then(function () { return ensureScript('/components/arc-gallery.js', true); })
+    ensureScript('/components/arc-gallery.js', true)
       .then(function () {
         if (typeof window.mountArcGallery === 'function') {
           window.mountArcGallery(pane);
