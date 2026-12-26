@@ -86,6 +86,69 @@
     <link rel="icon" href="/icon.png?3a8946adfdb961f8" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-icon.png?3dfc165fa97e3fe5" type="image/png" sizes="180x180" />
     <script src="/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script>
+    <style id="mobile-scroll-tuning">
+        @media (max-width: 899.98px) {
+            :root {
+                --pt: 220;
+                --pe: 180;
+                --u-vh: var(--mvh, 100svh);
+            }
+            .hero-section,
+            .hero-section .wrap {
+                min-height: var(--u-vh) !important;
+            }
+            .statement {
+                height: calc(var(--u-vh) * (2.4 + (var(--pt) + var(--pe)) / 100)) !important;
+                --tip: calc(var(--u-vh) * 0.78);
+                --hw: 82vw;
+                --hx: clamp(0, calc(var(--q) / 0.56), 1);
+            }
+            .statement-stage,
+            .dk-pin {
+                height: var(--u-vh) !important;
+            }
+            .desktop-sec {
+                --lead: calc(var(--u-vh) * var(--pt) / 100);
+                height: calc(var(--u-vh) * 3.2 + var(--lead)) !important;
+                margin-top: calc(var(--u-vh) * -1 - var(--lead) - var(--u-vh) * var(--pe) / 100) !important;
+            }
+        }
+    </style>
+    <script>
+        (function () {
+            try {
+                if (!window.matchMedia || !window.matchMedia("(max-width: 899.98px)").matches) return;
+                var lastW = window.innerWidth;
+                var lockedH = window.innerHeight;
+                function applyMvh() {
+                    var style = document.getElementById("mobile-vh-lock");
+                    if (!style) {
+                        style = document.createElement("style");
+                        style.id = "mobile-vh-lock";
+                        (document.head || document.documentElement).appendChild(style);
+                    }
+                    style.textContent = "@media (max-width:899.98px){:root{--mvh:" + lockedH + "px!important;}}";
+                }
+                applyMvh();
+                document.addEventListener("DOMContentLoaded", applyMvh);
+                window.addEventListener("load", applyMvh);
+                window.addEventListener("resize", function () {
+                    if (Math.abs(window.innerWidth - lastW) > 1) {
+                        lastW = window.innerWidth;
+                        lockedH = window.innerHeight;
+                        applyMvh();
+                    }
+                }, { passive: true });
+                window.addEventListener("orientationchange", function () {
+                    setTimeout(function () {
+                        lastW = window.innerWidth;
+                        lockedH = window.innerHeight;
+                        applyMvh();
+                    }, 150);
+                }, { passive: true });
+            } catch (e) {}
+        })();
+    </script>
 </head>
 
 <body>
