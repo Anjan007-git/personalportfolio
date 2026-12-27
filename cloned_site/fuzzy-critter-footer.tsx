@@ -75,7 +75,7 @@ const CSS =
   ".fcf-again{margin:0;padding:0;border:0;background:none;font:inherit;line-height:inherit;color:var(--color-foreground);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border);transition:text-decoration-color .2s ease}" +
   ".fcf-again:hover{text-decoration-color:currentColor}" +
   ".fcf-word{position:relative;z-index:1;display:block;left:50%;width:max-content;margin:clamp(48px,7vw,110px) 0 0;padding:0 .065em .05em 0;transform:translateX(-50%);font-size:22vw;font-weight:400;letter-spacing:-.065em;line-height:.82;white-space:nowrap;color:var(--color-foreground);user-select:none;-webkit-user-select:none}" +
-  ".fcf-ch{display:inline-block;transform-origin:50% 0}" +
+  ".fcf-ch{display:inline-block;white-space:pre;transform-origin:50% 0}" +
   ".fcf-stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}" +
   ".fcf-stage.fcf-ready{opacity:1}" +
   ".fcf-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}" +

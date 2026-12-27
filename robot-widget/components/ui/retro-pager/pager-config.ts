@@ -17,8 +17,8 @@ export type ScreenPhase =
 
 export const PAGER_CONTACT_CONFIG = {
   name: "Anjan Prajapati",
-  phone: "",
-  phoneDisplay: "",
+  phone: "+919372275064",
+  phoneDisplay: "+91 9372275064",
   email: "anjanp93722@gmail.com",
   emailSubject: "Portfolio Inquiry — Let's Connect",
   emailBody: "Hi Anjan, I explored your portfolio and would love to connect.",

@@ -76,7 +76,7 @@ const LEGAL: FooterLink[] = [{ label: 'Code by Anjan', href: '/' }]
 const COPYRIGHT = 'Anjan Prajapati ©'
 const TAGLINE = 'AI engineer & builder crafting thoughtful products with a craft-first mindset.'
 const NAME = 'Anjan Prajapati'
-const WORDMARK = 'Anjan Prajapati ©'
+const WORDMARK = 'Anjan Prajapati'
 
 let mountRoot: Root | null = null
 let mountedFooter: HTMLElement | null = null

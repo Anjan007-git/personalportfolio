@@ -2,6 +2,7 @@ import { PAGER_CONTACT_CONFIG, type ScreenPhase } from "./pager-config";
 
 export const OLED_W = 880;
 export const OLED_H = 600;
+export const OLED_SCALE = 2;
 
 const BOOT_SPRITES = [
   { x: 48, y: 56, w: 40, h: 32, bg: "#67e8f9", rot: -0.24 },
@@ -45,6 +46,11 @@ export function drawPagerOledScreen(
   }
 ): void {
   const { phase, timeSec, phaseAgeSec, cableConnected, brightness } = options;
+
+  ctx.save();
+  ctx.setTransform(OLED_SCALE, 0, 0, OLED_SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   const grad = ctx.createRadialGradient(
     OLED_W * 0.5,
@@ -177,28 +183,46 @@ export function drawPagerOledScreen(
     ctx.font = "400 76px Zeyada, cursive";
     ctx.fillText(PAGER_CONTACT_CONFIG.name, 46, 152);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-    ctx.strokeStyle = "rgba(255, 74, 28, 0.65)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.strokeStyle = "rgba(255, 74, 28, 0.72)";
     ctx.lineWidth = 2.5;
-    drawRoundedRect(ctx, 44, 222, OLED_W - 88, 126, 20);
+    drawRoundedRect(ctx, 44, 210, OLED_W - 88, 136, 20);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#ff8559";
-    ctx.font = "700 18px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText("MAIL ID · TAP TO EMAIL", 70, 258);
+    ctx.fillStyle = "#ff9166";
+    ctx.font = "700 19px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.fillText("MAIL ID · TAP TO EMAIL", 70, 248);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 30px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(PAGER_CONTACT_CONFIG.email, 70, 306);
+    ctx.font = "700 34px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.fillText(PAGER_CONTACT_CONFIG.email, 70, 300);
+
+    if (PAGER_CONTACT_CONFIG.phoneDisplay) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = "rgba(255, 74, 28, 0.72)";
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, 44, 364, OLED_W - 88, 136, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ff9166";
+      ctx.font = "700 19px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillText("PHONE · TAP TO CALL", 70, 402);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 36px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillText(PAGER_CONTACT_CONFIG.phoneDisplay, 70, 454);
+    }
 
     ctx.restore();
   }
 
   const glare = ctx.createLinearGradient(0, 0, OLED_W * 0.72, OLED_H * 0.78);
-  glare.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-  glare.addColorStop(0.45, "rgba(255, 255, 255, 0.03)");
+  glare.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+  glare.addColorStop(0.45, "rgba(255, 255, 255, 0.015)");
   glare.addColorStop(1, "rgba(255, 255, 255, 0)");
   ctx.fillStyle = glare;
   ctx.fillRect(0, 0, OLED_W, OLED_H);
+  ctx.restore();
 }
