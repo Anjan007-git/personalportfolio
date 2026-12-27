@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { GlassActionButton } from './GlassActionButton'
+import { BeuiBookshelf, type BookshelfBook } from './BeuiBookshelf'
+import { TestimonialHighlight, type Testimonial } from './TestimonialHighlight'
 
 const ENTRY_SWEEP = {
   from: 'center' as const,
@@ -41,11 +43,25 @@ export interface PersonalModeProps {
   reducedMotion: boolean
 }
 
-const BOOK_SLOTS = [
-  { id: 'book-01', index: '01', title: 'Book Title Slot', author: 'Author Name', note: 'Short reflection or favourite takeaway will go here.' },
-  { id: 'book-02', index: '02', title: 'Book Title Slot', author: 'Author Name', note: 'Short reflection or favourite takeaway will go here.' },
-  { id: 'book-03', index: '03', title: 'Book Title Slot', author: 'Author Name', note: 'Short reflection or favourite takeaway will go here.' },
-  { id: 'book-04', index: '04', title: 'Book Title Slot', author: 'Author Name', note: 'Short reflection or favourite takeaway will go here.' }
+const LIBRARY_BOOKS: readonly BookshelfBook[] = [
+  // Books I've Read (5)
+  { id: 'warmth', title: 'Warmth', group: "Read", color: '#e8a8b8', textColor: '#26161c', accent: '#7c2f44', thickness: 34 },
+  { id: 'tips-to-study-better', title: 'Tips to Study Better', group: 'Read', color: '#f2cf5b', textColor: '#1f1907', accent: '#8c6500', thickness: 32 },
+  { id: 'can-we-be-strangers-again', title: 'Can We Be Strangers Again?', group: 'Read', color: '#b9dcc0', textColor: '#16261a', accent: '#2f6b3e', thickness: 38 },
+  { id: 'until-love-sets-us-apart', title: 'Until Love Sets Us Apart', group: 'Read', color: '#f7f6f2', textColor: '#1c1917', accent: '#e8363c', thickness: 36 },
+  { id: 'designing-data-intensive-apps', title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', group: 'Read', color: '#1d4f5f', textColor: '#fafaf9', accent: '#7fd1e2', thickness: 54 },
+
+  // Science, Technology & Engineering (10)
+  { id: 'what-if', title: 'What If?', author: 'Randall Munroe', group: 'Science', color: '#c44536', textColor: '#fafaf9', accent: '#ffd2c8', thickness: 38 },
+  { id: 'thing-explainer', title: 'Thing Explainer', author: 'Randall Munroe', group: 'Science', color: '#1f4e79', textColor: '#fafaf9', accent: '#9cc9f5', thickness: 44 },
+  { id: 'the-way-things-work-now', title: 'The Way Things Work Now', author: 'David Macaulay', group: 'Engineering', color: '#b88b3b', textColor: '#1c1917', accent: '#2e1f08', thickness: 50 },
+  { id: 'how-to-invent-everything', title: 'How to Invent Everything', author: 'Ryan North', group: 'Science', color: '#3f5d47', textColor: '#fafaf9', accent: '#c9e0ce', thickness: 42 },
+  { id: 'hello-world', title: 'Hello World', author: 'Hannah Fry', group: 'Tech', color: '#2b2f36', textColor: '#fafaf9', accent: '#e8363c', thickness: 36 },
+  { id: 'the-code-book', title: 'The Code Book', author: 'Simon Singh', group: 'Tech', color: '#6e2c30', textColor: '#fafaf9', accent: '#f3b7ba', thickness: 40 },
+  { id: 'the-boy-who-harnessed-the-wind', title: 'The Boy Who Harnessed the Wind', author: 'William Kamkwamba', group: 'Engineering', color: '#b55233', textColor: '#fafaf9', accent: '#f7d1c0', thickness: 36 },
+  { id: 'the-design-of-everyday-things', title: 'The Design of Everyday Things', author: 'Don Norman', group: 'Design', color: '#d8d0be', textColor: '#1c1917', accent: '#e8363c', thickness: 38 },
+  { id: 'the-cartoon-guide-to-physics', title: 'The Cartoon Guide to Physics', author: 'Larry Gonick', group: 'Science', color: '#333a63', textColor: '#fafaf9', accent: '#c5cdf5', thickness: 34 },
+  { id: 'the-innovators', title: 'The Innovators', author: 'Walter Isaacson', group: 'Tech', color: '#1f2328', textColor: '#fafaf9', accent: '#a8b3c2', thickness: 52 },
 ] as const
 
 const PHOTO_SLOTS = [
@@ -65,6 +81,57 @@ const SPIDERMAN_SLOTS = [
   { id: 'spidey-01', label: 'Chapter I', title: 'Poster Slot' },
   { id: 'spidey-02', label: 'Chapter II', title: 'Poster Slot' },
   { id: 'spidey-03', label: 'Chapter III', title: 'Poster Slot' }
+] as const
+
+const FAVORITE_QUOTES: readonly Testimonial[] = [
+  {
+    name: 'Krishna Das',
+    quote: "We'll see what happens next; what's happening right now is already hard enough to watch.",
+    highlight: 'already hard enough to watch',
+    href: 'https://www.linkedin.com/in/krishna-das-a897303a3/',
+  },
+  {
+    name: 'Dilip Chaudhary',
+    quote: 'Take your work seriously, but never yourself. A little laughter makes the hard days easier and the journey worth it.',
+    highlight: 'makes the hard days easier',
+    href: 'https://www.linkedin.com/in/dilip-chaudhary-5816aa393/',
+  },
+  {
+    name: 'Sai Ganesh',
+    quote: "The effort you put into learning today will open doors you haven't even imagined tomorrow.",
+    highlight: "open doors you haven't even imagined",
+    href: 'https://www.linkedin.com/in/saiganesh-yalamanchi-714801309/',
+  },
+  {
+    name: 'Pragnesh Shah',
+    quote: 'True education is not just about gaining knowledge; it is about questioning ideas, thinking independently, and helping others learn.',
+    highlight: 'thinking independently, and helping others learn',
+    href: 'https://www.linkedin.com/in/pragneshshah22/',
+  },
+] as const
+
+const MARVEL_TOP_THREE = [
+  {
+    rank: '01',
+    title: 'Avengers: Endgame',
+    year: '2019',
+    src: '/about/marvel/marvel-avengers-endgame.jpg',
+    alt: 'Avengers: Endgame (2019) theatrical poster'
+  },
+  {
+    rank: '02',
+    title: 'Spider-Man: No Way Home',
+    year: '2021',
+    src: '/about/marvel/marvel-spiderman-no-way-home.jpg',
+    alt: 'Spider-Man: No Way Home (2021) theatrical poster'
+  },
+  {
+    rank: '03',
+    title: 'Iron Man',
+    year: '2008',
+    src: '/about/marvel/marvel-iron-man.jpg',
+    alt: 'Iron Man (2008) theatrical poster'
+  }
 ] as const
 
 export function PersonalModeExperience({
@@ -171,6 +238,90 @@ export function PersonalModeExperience({
               </div>
             </div>
           </div>
+
+          {/* Where It All Started + My Marvel Top Three */}
+          <div className="abm-editorial" aria-label="Where It All Started and My Marvel Top Three">
+            {/* Left Column — Where It All Started */}
+            <div className="abm-journey" aria-labelledby="abm-journey-heading">
+              <div className="abm-editorial-head">
+                <p className="abm-editorial-eyebrow">WHERE IT ALL STARTED</p>
+                <h3 id="abm-journey-heading" className="abm-editorial-title">A small full circle.</h3>
+              </div>
+
+              <ol className="abm-journey-timeline" aria-label="Creative and technical journey">
+                <li className="abm-journey-step">
+                  <span className="abm-journey-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </span>
+                  <span className="abm-journey-step-title">Drawing</span>
+                  <span className="abm-journey-step-sub">The beginning</span>
+                </li>
+
+                <li className="abm-journey-step">
+                  <span className="abm-journey-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="16 18 22 12 16 6" />
+                      <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                  </span>
+                  <span className="abm-journey-step-title">Tech</span>
+                  <span className="abm-journey-step-sub">A new curiosity</span>
+                </li>
+
+                <li className="abm-journey-step abm-journey-step-accent">
+                  <span className="abm-journey-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 19l7-7 3 3-7 7-3-3Z" />
+                      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z" />
+                      <path d="M2 2l7.586 7.586" />
+                      <circle cx="11" cy="11" r="2" />
+                    </svg>
+                  </span>
+                  <span className="abm-journey-step-title">Design</span>
+                  <span className="abm-journey-step-sub">Both, together</span>
+                </li>
+              </ol>
+
+              <div className="abm-journey-quotes">
+                <TestimonialHighlight testimonials={FAVORITE_QUOTES} interval={6500} />
+              </div>
+            </div>
+
+            {/* Right Column — My Marvel Top Three */}
+            <div className="abm-marvel" aria-labelledby="abm-marvel-heading">
+              <div className="abm-editorial-head">
+                <p className="abm-editorial-eyebrow">MOVIE NIGHT FAVOURITES</p>
+                <h3 id="abm-marvel-heading" className="abm-editorial-title">My Marvel top three.</h3>
+              </div>
+
+              <ol className="abm-marvel-grid">
+                {MARVEL_TOP_THREE.map(film => (
+                  <li key={film.rank} className="abm-marvel-item">
+                    <figure className="abm-marvel-figure">
+                      <div className="abm-marvel-frame">
+                        <div className="abm-marvel-poster">
+                          <img
+                            src={film.src}
+                            alt={film.alt}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                          />
+                        </div>
+                      </div>
+                      <figcaption className="abm-marvel-caption">
+                        <span className="abm-marvel-name">{film.title}</span>
+                        <span className="abm-marvel-year">{film.year}</span>
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -181,24 +332,15 @@ export function PersonalModeExperience({
             <span className="abm-num">02</span>
             <div>
               <h2 id="abm-sec-02" className="abm-section-title">My Bookshelf</h2>
-              <p className="abm-section-sub">Structured for a future interactive bookshelf component.</p>
+              <p className="abm-section-sub">Books I&rsquo;ve read alongside science, technology, and engineering favourites.</p>
             </div>
           </div>
 
-          <div className="abm-books-grid" data-abm-slot="bookshelf">
-            {BOOK_SLOTS.map(book => (
-              <article key={book.id} className="abm-book-card">
-                <div className="abm-book-cover" aria-hidden="true">
-                  <span className="abm-book-spine" />
-                  <span className="abm-placeholder-tag">COVER {book.index}</span>
-                </div>
-                <div className="abm-book-meta">
-                  <h3 className="abm-card-title">{book.title}</h3>
-                  <p className="abm-card-sub">{book.author}</p>
-                  <p className="abm-card-note">{book.note}</p>
-                </div>
-              </article>
-            ))}
+          <div className="abm-shelf-stage" data-abm-slot="bookshelf">
+            <BeuiBookshelf
+              books={LIBRARY_BOOKS}
+              defaultValue="designing-data-intensive-apps"
+            />
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { ScreenPhase } from "./pager-config";
-import { drawPagerOledScreen, OLED_H, OLED_W } from "./pagerOledCanvas";
+import { drawPagerOledScreen, OLED_H, OLED_SCALE, OLED_W } from "./pagerOledCanvas";
 
 export type PagerHardwareAction =
   | "btn1-instagram"
@@ -628,11 +628,14 @@ export function Pager3DCanvas({
     root.add(bezelMesh);
 
     const oledCanvas = document.createElement("canvas");
-    oledCanvas.width = OLED_W;
-    oledCanvas.height = OLED_H;
+    oledCanvas.width = OLED_W * OLED_SCALE;
+    oledCanvas.height = OLED_H * OLED_SCALE;
     const oledCtx = oledCanvas.getContext("2d");
     const oledTex = track(new THREE.CanvasTexture(oledCanvas));
     oledTex.colorSpace = THREE.SRGBColorSpace;
+    oledTex.generateMipmaps = false;
+    oledTex.minFilter = THREE.LinearFilter;
+    oledTex.magFilter = THREE.LinearFilter;
     oledTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
     const SCREEN_W = 2.48;
@@ -643,14 +646,15 @@ export function Pager3DCanvas({
     normalizePlanarUVs(screenGeo, SCREEN_W, SCREEN_H);
     const screenMat = track(
       new THREE.MeshPhysicalMaterial({
-        map: oledTex,
+        color: 0x000000,
         emissiveMap: oledTex,
         emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.88,
-        roughness: 0.1,
+        emissiveIntensity: 1.0,
+        toneMapped: false,
+        roughness: 0.14,
         metalness: 0.0,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.08,
+        clearcoat: 0.42,
+        clearcoatRoughness: 0.14,
       })
     );
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
@@ -992,7 +996,7 @@ export function Pager3DCanvas({
     plugGroup.add(bootAnchor);
 
     // Interactive click on plug itself toggles attach/detach too
-    plugBodyMesh.userData.action = "btn3-plug";
+    plugBodyMesh.userData.action = "side1-plug";
     interactiveMeshes.push(plugBodyMesh);
 
     // Live Deformable 3D Cable Mesh in Scene Space
