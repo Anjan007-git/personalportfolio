@@ -3,6 +3,9 @@ import gsap from 'gsap'
 import { GlassActionButton } from './GlassActionButton'
 import { BeuiBookshelf, type BookshelfBook } from './BeuiBookshelf'
 import { TestimonialHighlight, type Testimonial } from './TestimonialHighlight'
+import { ApertureLensStage } from './ApertureLensStage'
+import { FilmReel } from './FilmReel'
+import { FILM_REEL_ITEMS } from './filmReelItems'
 
 const ENTRY_SWEEP = {
   from: 'center' as const,
@@ -382,7 +385,7 @@ export function PersonalModeExperience({
       </section>
 
       {/* 04 — Through My Lens */}
-      <section className="abm-section abm-section-alt" aria-labelledby="abm-sec-04" data-abm-reveal>
+      <section className="abm-section abm-section-alt abm-lens-section" aria-labelledby="abm-sec-04" data-abm-reveal>
         <div className="abm-wrap">
           <div className="abm-section-head">
             <span className="abm-num">04</span>
@@ -391,17 +394,12 @@ export function PersonalModeExperience({
               <p className="abm-section-sub">Responsive gallery layout ready for a future photography carousel.</p>
             </div>
           </div>
+        </div>
 
-          <div className="abm-photo-grid" data-abm-slot="photography-gallery">
-            {PHOTO_SLOTS.map(photo => (
-              <figure key={photo.id} className={`abm-photo-tile abm-photo-${photo.ratio}`}>
-                <div className="abm-photo-frame">
-                  <span className="abm-placeholder-tag">{photo.label}</span>
-                </div>
-                <figcaption className="abm-photo-caption">{photo.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
+        <ApertureLensStage />
+
+        <div className="abm-film-reel-slot" data-abm-slot="photography-gallery">
+          <FilmReel items={FILM_REEL_ITEMS} label="" bend={1} drift={20} />
         </div>
       </section>
 
