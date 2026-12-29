@@ -634,7 +634,23 @@ function scheduleMount() {
   }
 }
 
+let homeGateObserver: MutationObserver | null = null
+let robotLifecycleStarted = false
+
+function isHomePath(): boolean {
+  const p = window.location.pathname
+  return p === '/' || p === '/index.html'
+}
+
+function isHomeCommitted(): boolean {
+  const st = document.getElementById('statement')
+  return Boolean(st && st.hasAttribute('data-portal'))
+}
+
 function isNextHydrated(): boolean {
+  if (isHomePath()) {
+    return isHomeCommitted()
+  }
   const timeEl = document.querySelector<HTMLElement>('footer#contact span.tabular-nums')
   if (timeEl && timeEl.textContent && timeEl.textContent.trim().length > 1) {
     return true
@@ -642,9 +658,18 @@ function isNextHydrated(): boolean {
   return false
 }
 
+function disconnectHomeGate() {
+  if (homeGateObserver) {
+    homeGateObserver.disconnect()
+    homeGateObserver = null
+  }
+}
+
 function initAfterHydration() {
-  const startTime = performance.now()
   const startObserver = () => {
+    if (robotLifecycleStarted) return
+    robotLifecycleStarted = true
+    disconnectHomeGate()
     scheduleMount()
     if (!navObserver && document.body) {
       navObserver = new MutationObserver(() => {
@@ -657,6 +682,30 @@ function initAfterHydration() {
     }
   }
 
+  if (isHomePath()) {
+    // Wait strictly for #statement[data-portal] (no timeout bypass) on homepage.
+    if (isHomeCommitted()) {
+      window.requestAnimationFrame(startObserver)
+      return
+    }
+    if (window.MutationObserver && !homeGateObserver) {
+      const st = document.getElementById('statement')
+      homeGateObserver = new MutationObserver(() => {
+        if (isHomeCommitted()) {
+          window.requestAnimationFrame(startObserver)
+        }
+      })
+      homeGateObserver.observe(st || document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-portal'],
+        subtree: !st
+      })
+    }
+    return
+  }
+
+  // Non-homepage routes preserve the existing hydration poll behavior.
+  const startTime = performance.now()
   const waitForHydration = () => {
     if (isNextHydrated() || performance.now() - startTime >= 1500) {
       window.requestAnimationFrame(startObserver)

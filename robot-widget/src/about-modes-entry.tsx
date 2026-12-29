@@ -2950,7 +2950,27 @@ function scheduleSync() {
   })
 }
 
+let hydrationGateObserver: MutationObserver | null = null
+let lifecycleStarted = false
+
+function isAboutHydrationCommitted(): boolean {
+  const hasAnnouncer = Boolean(document.querySelector('next-route-announcer'))
+  if (!hasAnnouncer) return false
+  const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  return reduced || document.documentElement.classList.contains('lenis')
+}
+
+function disconnectHydrationGate() {
+  if (hydrationGateObserver) {
+    hydrationGateObserver.disconnect()
+    hydrationGateObserver = null
+  }
+}
+
 function initLifecycle() {
+  if (lifecycleStarted) return
+  lifecycleStarted = true
+  disconnectHydrationGate()
   syncMount()
   if (!navObserver && document.body) {
     navObserver = new MutationObserver(() => {
@@ -2968,8 +2988,29 @@ function initLifecycle() {
   window.addEventListener('popstate', scheduleSync, { passive: true })
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLifecycle, { once: true })
+function waitForAboutHydration() {
+  if (lifecycleStarted) return
+  if (isAboutHydrationCommitted()) {
+    window.setTimeout(initLifecycle, 0)
+    return
+  }
+  if (window.MutationObserver && !hydrationGateObserver) {
+    hydrationGateObserver = new MutationObserver(() => {
+      if (isAboutHydrationCommitted()) {
+        window.setTimeout(initLifecycle, 0)
+      }
+    })
+    hydrationGateObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+      childList: true,
+      subtree: true
+    })
+  }
+}
+
+if (document.readyState === 'complete') {
+  waitForAboutHydration()
 } else {
-  initLifecycle()
+  window.addEventListener('load', waitForAboutHydration, { once: true })
 }

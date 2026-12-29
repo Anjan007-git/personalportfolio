@@ -739,20 +739,48 @@
     initGL();
   }
 
+  var started = false;
+  var gateObserver = null;
+
+  function isAppCommitted() {
+    var st = document.getElementById("statement");
+    return !!(st && st.hasAttribute("data-portal"));
+  }
+
+  function startOnce() {
+    if (started) return;
+    started = true;
+    if (gateObserver) {
+      gateObserver.disconnect();
+      gateObserver = null;
+    }
+    mount();
+    var observer = new MutationObserver(function () {
+      if (document.getElementById("craft") && !document.querySelector("[data-smear-carousel]")) {
+        mount();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   function schedule() {
-    var start = function () {
-      mount();
-      var observer = new MutationObserver(function () {
-        if (document.getElementById("craft") && !document.querySelector("[data-smear-carousel]")) {
-          mount();
+    if (started) return;
+    if (isAppCommitted()) {
+      window.setTimeout(startOnce, 0);
+      return;
+    }
+    if (window.MutationObserver && !gateObserver) {
+      var st = document.getElementById("statement");
+      gateObserver = new MutationObserver(function () {
+        if (isAppCommitted()) {
+          window.setTimeout(startOnce, 0);
         }
       });
-      observer.observe(document.body, { childList: true, subtree: true });
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(start, { timeout: 1200 });
-    } else {
-      window.setTimeout(start, 300);
+      gateObserver.observe(st || document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-portal"],
+        subtree: !st
+      });
     }
   }
 

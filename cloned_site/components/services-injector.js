@@ -169,9 +169,65 @@
     }, 250);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
+  var booted = false;
+  var gateObserver = null;
+  var warnTimer = null;
+
+  function isAppCommitted() {
+    var st = document.getElementById('statement');
+    return !!(st && st.hasAttribute('data-portal'));
+  }
+
+  function startOnce() {
+    if (booted) return;
+    booted = true;
+    if (gateObserver) {
+      gateObserver.disconnect();
+      gateObserver = null;
+    }
+    if (warnTimer) {
+      clearTimeout(warnTimer);
+      warnTimer = null;
+    }
     boot();
+    if (window.location.hash === '#services-arc') {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var target = document.getElementById('services-arc');
+          if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
+      });
+    }
+  }
+
+  function scheduleBoot() {
+    if (isAppCommitted()) {
+      window.setTimeout(startOnce, 0);
+      return;
+    }
+    if (window.MutationObserver) {
+      var st = document.getElementById('statement');
+      gateObserver = new MutationObserver(function () {
+        if (isAppCommitted()) {
+          window.setTimeout(startOnce, 0);
+        }
+      });
+      gateObserver.observe(st || document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-portal'],
+        subtree: !st
+      });
+    }
+    warnTimer = window.setTimeout(function () {
+      if (!booted) {
+        console.warn('[services-injector] Hydration signal (#statement[data-portal]) not detected; leaving Services unmounted to preserve React hydration integrity.');
+      }
+    }, 15000);
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleBoot();
+  } else {
+    window.addEventListener('load', scheduleBoot, { once: true });
   }
 })();
