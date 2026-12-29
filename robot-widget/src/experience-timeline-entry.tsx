@@ -1071,19 +1071,59 @@ function sweep() {
   }
 }
 
+let ettGateObserver: MutationObserver | null = null
+let ettStarted = false
+
+function isAboutHydrationCommitted(): boolean {
+  const hasAnnouncer = Boolean(document.querySelector('next-route-announcer'))
+  if (!hasAnnouncer) return false
+  const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  return reduced || document.documentElement.classList.contains('lenis')
+}
+
+function disconnectEttGate() {
+  if (ettGateObserver) {
+    ettGateObserver.disconnect()
+    ettGateObserver = null
+  }
+}
+
 function startWhenReady() {
-  if (ettWatcher) return
+  if (ettStarted || ettWatcher) return
+  ettStarted = true
+  disconnectEttGate()
   sweep()
   ettWatcher = new MutationObserver(() => sweep())
   ettWatcher.observe(document.body, { childList: true, subtree: true })
   window.addEventListener('popstate', sweep, { passive: true })
 }
 
+function waitForAboutHydration() {
+  if (ettStarted) return
+  if (isAboutHydrationCommitted()) {
+    window.setTimeout(startWhenReady, 0)
+    return
+  }
+  if (window.MutationObserver && !ettGateObserver) {
+    ettGateObserver = new MutationObserver(() => {
+      if (isAboutHydrationCommitted()) {
+        window.setTimeout(startWhenReady, 0)
+      }
+    })
+    ettGateObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+      childList: true,
+      subtree: true,
+    })
+  }
+}
+
 if (typeof window !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startWhenReady, { once: true })
+  if (document.readyState === 'complete') {
+    waitForAboutHydration()
   } else {
-    startWhenReady()
+    window.addEventListener('load', waitForAboutHydration, { once: true })
   }
 }
 

@@ -155,34 +155,74 @@ function mountFuzzy() {
   protectedNodes.forEach((node) => footer.appendChild(node))
 }
 
+let gateObserver: MutationObserver | null = null
+let booted = false
+
+function isHomePath(): boolean {
+  const p = window.location.pathname
+  return p === '/' || p === '/index.html'
+}
+
+function isHomeCommitted(): boolean {
+  const st = document.getElementById('statement')
+  return Boolean(st && st.hasAttribute('data-portal'))
+}
+
+function disconnectGate() {
+  if (gateObserver) {
+    gateObserver.disconnect()
+    gateObserver = null
+  }
+}
+
+function startFuzzyOnce() {
+  if (booted) return
+  booted = true
+  disconnectGate()
+  mountFuzzy()
+}
+
 function waitForFooter() {
   const footer = document.querySelector<HTMLElement>('footer#contact')
   if (footer && !footer.dataset.fuzzy) {
-    mountFuzzy()
+    startFuzzyOnce()
     return
   }
-  setTimeout(waitForFooter, 120)
+  if (!booted) setTimeout(waitForFooter, 120)
 }
 
 function boot() {
-  // Defer past React hydration: the server-rendered footer is reconciled by
-  // Next during load, and removing its nodes before that causes hydration
-  // error #418. Wait for window load + a tick, then mount.
-  const start = () => setTimeout(waitForFooter, 350)
-  if (document.readyState === 'complete') {
-    start()
-  } else if (document.readyState === 'interactive') {
-    window.addEventListener('load', start, { once: true })
-  } else {
-    document.addEventListener('DOMContentLoaded', () => window.addEventListener('load', start, { once: true }))
+  if (booted) return
+  if (isHomePath()) {
+    // Wait strictly for #statement[data-portal] (no timeout bypass) so React
+    // finishes hydrating footer#contact before we modify its child nodes.
+    if (isHomeCommitted()) {
+      window.setTimeout(startFuzzyOnce, 0)
+      return
+    }
+    if (window.MutationObserver && !gateObserver) {
+      const st = document.getElementById('statement')
+      gateObserver = new MutationObserver(() => {
+        if (isHomeCommitted()) {
+          window.setTimeout(startFuzzyOnce, 0)
+        }
+      })
+      gateObserver.observe(st || document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-portal'],
+        subtree: !st,
+      })
+    }
+    return
   }
+  // Non-homepage routes preserve the existing deferred behavior.
+  setTimeout(waitForFooter, 350)
 }
 
 if (typeof window !== 'undefined') {
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    if (document.readyState === 'complete') boot()
-    else window.addEventListener('load', boot, { once: true })
+  if (document.readyState === 'complete') {
+    boot()
   } else {
-    document.addEventListener('DOMContentLoaded', () => window.addEventListener('load', boot, { once: true }))
+    window.addEventListener('load', boot, { once: true })
   }
 }

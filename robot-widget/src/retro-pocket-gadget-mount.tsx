@@ -378,14 +378,26 @@ function scheduleSync() {
   }
 }
 
+let homeGateObserver: MutationObserver | null = null
+let gadgetLifecycleStarted = false
+
 function isNextHydrated(): boolean {
-  const timeEl = document.querySelector<HTMLElement>('footer#contact span.tabular-nums')
-  return Boolean(timeEl && timeEl.textContent && timeEl.textContent.trim().length > 1)
+  const st = document.getElementById('statement')
+  return Boolean(st && st.hasAttribute('data-portal'))
+}
+
+function disconnectHomeGate() {
+  if (homeGateObserver) {
+    homeGateObserver.disconnect()
+    homeGateObserver = null
+  }
 }
 
 function initAfterHydration() {
-  const startTime = performance.now()
   const start = () => {
+    if (gadgetLifecycleStarted) return
+    gadgetLifecycleStarted = true
+    disconnectHomeGate()
     scheduleSync()
     if (!navObserver && document.body) {
       navObserver = new MutationObserver(() => {
@@ -396,15 +408,28 @@ function initAfterHydration() {
     window.addEventListener('popstate', scheduleSync, { passive: true })
   }
 
-  const waitForHydration = () => {
-    if (isNextHydrated() || performance.now() - startTime >= 1500) {
-      window.requestAnimationFrame(start)
-      return
-    }
-    globalThis.setTimeout(waitForHydration, 100)
+  if (!isHomePath()) {
+    return
   }
 
-  globalThis.setTimeout(waitForHydration, 220)
+  // Wait strictly for #statement[data-portal] (no timeout bypass) on homepage.
+  if (isNextHydrated()) {
+    window.requestAnimationFrame(start)
+    return
+  }
+  if (window.MutationObserver && !homeGateObserver) {
+    const st = document.getElementById('statement')
+    homeGateObserver = new MutationObserver(() => {
+      if (isNextHydrated()) {
+        window.requestAnimationFrame(start)
+      }
+    })
+    homeGateObserver.observe(st || document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-portal'],
+      subtree: !st,
+    })
+  }
 }
 
 if (document.readyState === 'complete') {
