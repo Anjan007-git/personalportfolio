@@ -2666,11 +2666,19 @@ function prefersReducedMotion(): boolean {
 
 function ensureStylesheet() {
   if (!document.head) return
-  if (document.querySelector('style[data-about-modes-css="1"]')) return
-  const style = document.createElement('style')
-  style.setAttribute('data-about-modes-css', '1')
-  style.textContent = STYLES
-  document.head.appendChild(style)
+  if (!document.querySelector('style[data-about-modes-css="1"]')) {
+    const style = document.createElement('style')
+    style.setAttribute('data-about-modes-css', '1')
+    style.textContent = STYLES
+    document.head.appendChild(style)
+  }
+  if (!document.querySelector('link[data-vinyl-player-css="1"]')) {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = '/music/vinyl-player.css'
+    link.setAttribute('data-vinyl-player-css', '1')
+    document.head.appendChild(link)
+  }
 }
 
 function renderState(state: MountState) {
@@ -2681,7 +2689,7 @@ function renderState(state: MountState) {
   state.personalRoot.render(
     <PersonalModeExperience
       onExit={exitPersonal}
-      isActive={state.mode === 'personal'}
+      isActive={state.mode === 'personal' && !state.transitioning}
       isTransitioning={state.transitioning}
       reducedMotion={rm}
     />

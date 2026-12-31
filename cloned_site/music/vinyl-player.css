@@ -1,0 +1,1058 @@
+/* Self-hosted Display & Handwriting Fonts: Causing Massive & Zeyada */
+
+/* Causing Massive — OTF primary, TTF fallback (letters + space only; numerals/punct fall back cleanly) */
+@font-face {
+  font-family: "Causing Massive";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url("/fonts/causing-massive/causing-massive-demo.otf") format("opentype"),
+    url("/fonts/causing-massive/causing-massive-demo.ttf") format("truetype");
+  unicode-range: U+0020, U+0041-005A, U+0061-007A;
+}
+
+/* Zeyada — latin-ext */
+@font-face {
+  font-family: "Zeyada";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/zeyada/zeyada-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Zeyada — latin */
+@font-face {
+  font-family: "Zeyada";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/zeyada/zeyada-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.vinyl-player-scope {
+  --font-causing-massive: "Causing Massive", system-ui, sans-serif;
+  --font-zeyada: "Zeyada", cursive;
+}
+
+.font-causing-massive {
+  font-family: var(--font-causing-massive);
+}
+
+.font-zeyada {
+  font-family: var(--font-zeyada);
+}
+
+
+/* Scoped palette & texture helpers (no global *, body, or :root resets) */
+.vinyl-player-scope {
+  --vermilion-orange: #ff4a1c;
+  --slate-bg: #1e3238;
+  --deck-cream: #ede6d6;
+  --surface-cream: #f5f1e6;
+  --graphite: #1f2c31;
+  --slate-muted: #58676e;
+  --slate-blue: #637586;
+  width: 100%;
+}
+.vinyl-player-scope *,
+.vinyl-player-scope *::before,
+.vinyl-player-scope *::after {
+  box-sizing: border-box;
+}
+.vinyl-player-scope .flipbook-texture-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image:
+    linear-gradient(to right, rgba(237, 230, 214, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 230, 214, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.vinyl-player-scope .flipbook-texture-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+
+/* Interactive Technics Turntable & Horizontal Scrollable CD Dock */
+
+.cd-section {
+  position: relative;
+  width: 100%;
+  background-color: #ffffff;
+  padding: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.cd-texture-layer {
+  display: none;
+}
+
+.cd-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1280px;
+  background-color: transparent;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  padding: clamp(1rem, 2.5vw, 2rem) 0;
+  color: var(--graphite);
+}
+
+.cd-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1.4rem, 2.8vw, 2.2rem);
+}
+
+.cd-kicker {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  line-height: 1;
+  color: #6b2722;
+}
+
+.cd-heading {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.1vw, 2.45rem);
+  font-weight: 400;
+  line-height: 1.02;
+  color: var(--graphite);
+  letter-spacing: 0.01em;
+}
+
+.cd-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  background: rgba(248, 246, 240, 0.72);
+  color: #3f444b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Main two-column stage: Left Technics Deck | Right Info + Bottom-Right Horizontal CDs */
+.cd-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: stretch;
+}
+
+.cd-deck-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-deck-frame {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1024 / 804;
+  user-select: none;
+  filter:
+    drop-shadow(0 12px 24px rgba(24, 24, 27, 0.12))
+    drop-shadow(0 2px 6px rgba(24, 24, 27, 0.06));
+}
+
+.cd-deck-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Rotating vinyl platter reflection layer pinned strictly inside strobe ring */
+.cd-platter-spin {
+  position: absolute;
+  left: 39.209%;
+  top: 48.134%;
+  width: 65.8%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.cd-groove-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.08) 28deg,
+    rgba(255, 255, 255, 0) 62deg,
+    rgba(255, 255, 255, 0) 170deg,
+    rgba(255, 255, 255, 0.09) 202deg,
+    rgba(255, 255, 255, 0) 242deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  animation: cdSpin 2.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.cd-platter-spin.is-spinning .cd-groove-sheen {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+/* Mounted optical CD disc rotating on the turntable center */
+.cd-mounted-disc {
+  position: relative;
+  width: 56%;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transform: scale(0.76);
+  transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.cd-mounted-disc.is-loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cd-mounted-rotator {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  animation: cdSpin 3.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.cd-platter-spin.is-spinning .cd-mounted-rotator {
+  animation-play-state: running;
+}
+
+.cd-mounted-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Shared realistic optical CD metallic rings & spindle hole */
+.cd-hologram-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 15deg,
+    rgba(255, 255, 255, 0.26) 0deg,
+    rgba(255, 255, 255, 0) 48deg,
+    rgba(190, 225, 255, 0.16) 118deg,
+    rgba(255, 255, 255, 0) 175deg,
+    rgba(255, 255, 255, 0.24) 215deg,
+    rgba(255, 210, 180, 0.14) 285deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  mix-blend-mode: screen;
+}
+
+.cd-inner-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28%;
+  height: 28%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    #14161a 0%,
+    #14161a 32%,
+    rgba(226, 232, 240, 0.88) 34%,
+    rgba(248, 250, 252, 0.96) 62%,
+    rgba(148, 163, 184, 0.72) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+}
+
+/* Interactive hotspot aligned directly on the physical START·STOP button */
+.cd-start-stop-hotspot {
+  position: absolute;
+  left: 2.93%;
+  top: 80.85%;
+  width: 12.6%;
+  height: 13.8%;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+}
+
+.cd-start-stop-hotspot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Subtle strobe LED highlight when platter spins */
+.cd-strobe-glow {
+  position: absolute;
+  left: 11.06%;
+  top: 75.7%;
+  width: 3.4%;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 80, 60, 0.95) 0%,
+    rgba(255, 40, 20, 0) 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.cd-strobe-glow.is-active {
+  opacity: 1;
+  animation: cdStrobePulse 0.9s ease-in-out infinite alternate;
+}
+
+/* Articulated Gold Helical Tonearm & Headshell pivoting cleanly in empty gimbal socket */
+.cd-tonearm-pivot {
+  position: absolute;
+  left: 69.1073%;
+  top: 10.0746%;
+  width: 21.041%;
+  height: 80.2388%;
+  transform-origin: 67.456% 19.531%;
+  pointer-events: none;
+  z-index: 7;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.24s ease;
+  filter: drop-shadow(5px 9px 10px rgba(0, 0, 0, 0.38));
+  will-change: transform, filter;
+}
+
+.cd-tonearm-pivot.is-tracking {
+  transition: transform 0.28s ease-out, filter 0.22s ease;
+}
+
+.cd-tonearm-pivot.is-dropped {
+  filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, 0.45));
+}
+
+.cd-tonearm-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 67.456% 19.531%;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cd-tonearm-pivot:not(.is-dropped) .cd-tonearm-img {
+  transform: scale(1.015);
+}
+
+.cd-tonearm-pivot.is-dropped .cd-tonearm-img {
+  transform: scale(0.996);
+}
+
+/* Clickable hitbox over tonearm shaft & headshell to manually lift/drop needle */
+.cd-tonearm-hitbox {
+  position: absolute;
+  left: 15%;
+  top: 24%;
+  width: 76%;
+  height: 75%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 16px;
+}
+
+.cd-tonearm-hitbox:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Interactive Pitch/Volume Fader Track & Draggable Hardware Knob */
+.cd-fader-track {
+  position: absolute;
+  left: 91.9922%;
+  top: 54.975%;
+  width: 7.4%;
+  height: 26.617%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 9;
+  outline: none;
+}
+
+.cd-fader-track:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff;
+  border-radius: 6px;
+}
+
+.cd-fader-knob {
+  position: absolute;
+  left: 50%;
+  width: 58.07%;
+  aspect-ratio: 44 / 54;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.45));
+  transition: filter 0.15s ease;
+}
+
+.cd-fader-track:hover .cd-fader-knob,
+.cd-fader-track.is-dragging .cd-fader-knob {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) brightness(1.06);
+}
+
+.cd-fader-knob-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cd-fader-badge {
+  position: absolute;
+  right: calc(100% + 4px);
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(31, 44, 49, 0.92);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.cd-fader-track:hover .cd-fader-badge,
+.cd-fader-track:focus-visible .cd-fader-badge,
+.cd-fader-track.is-dragging .cd-fader-badge {
+  opacity: 1;
+}
+
+/* Flying disc portal when user selects a small CD */
+.cd-flying-disc {
+  position: fixed;
+  z-index: 60;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+  will-change: transform, opacity;
+}
+
+/* Right Column: Top Now-Playing Controls + Bottom-Right Horizontal CDs */
+.cd-right-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.cd-np-wrap {
+  position: relative;
+}
+
+/* Top-right media panel: pure white editorial card. */
+.cd-now-playing {
+  position: relative;
+  z-index: 10;
+  color: #111827;
+  background-color: #ffffff;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  border-radius: 22px;
+  padding: clamp(1rem, 2.2vw, 1.45rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow: hidden;
+  box-shadow:
+    0 10px 28px -16px rgba(24, 24, 27, 0.12),
+    0 2px 6px -1px rgba(24, 24, 27, 0.05);
+}
+
+.cd-now-playing::before {
+  display: none;
+}
+
+.cd-now-playing > * {
+  position: relative;
+  z-index: 3;
+}
+
+.cd-np-top {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.cd-np-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: none;
+  background: #ffffff;
+  border: 1px solid rgba(20, 24, 28, 0.08);
+  box-shadow: 0 6px 14px rgba(20, 24, 28, 0.12);
+}
+
+.cd-np-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.cd-np-index {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8c3424;
+}
+
+.cd-np-title {
+  margin: 0.15rem 0 0;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: clamp(1.12rem, 1.5vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-np-artist {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  color: #52525b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Small audio bars meter (top-right, animated only while playing) */
+.cd-np-bars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 20px;
+  flex: none;
+  opacity: 0.55;
+}
+
+.cd-np-bars i {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(75, 85, 99, 0.55);
+  transform-origin: center;
+}
+
+.cd-np-bars i:nth-child(1) { height: 7px; }
+.cd-np-bars i:nth-child(2) { height: 13px; }
+.cd-np-bars i:nth-child(3) { height: 17px; }
+.cd-np-bars i:nth-child(4) { height: 10px; }
+
+.cd-now-playing.is-playing .cd-np-bars {
+  opacity: 1;
+}
+
+.cd-now-playing.is-playing .cd-np-bars i {
+  background: #4b5563;
+  animation: cdNpBars 0.9s ease-in-out infinite alternate;
+}
+
+.cd-now-playing.is-playing .cd-np-bars i:nth-child(2) { animation-delay: -0.3s; }
+.cd-now-playing.is-playing .cd-np-bars i:nth-child(3) { animation-delay: -0.55s; }
+.cd-now-playing.is-playing .cd-np-bars i:nth-child(4) { animation-delay: -0.15s; }
+
+@keyframes cdNpBars {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+.cd-np-mute {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .cd-np-bars {
+    display: none;
+  }
+
+  .cd-np-thumb {
+    width: 50px;
+    height: 50px;
+  }
+
+  .cd-np-title {
+    font-size: 1rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
+.cd-np-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.cd-ctrl-btn {
+  appearance: none;
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f3f1ea 100%
+  );
+  color: #27272a;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 3px 8px rgba(20, 24, 28, 0.08);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cd-ctrl-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.cd-ctrl-btn.is-primary svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cd-ctrl-btn:hover {
+  background: #efede6;
+  border-color: rgba(24, 24, 27, 0.22);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 5px 12px rgba(20, 24, 28, 0.10);
+}
+
+.cd-ctrl-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.cd-ctrl-btn:focus-visible {
+  outline: 2px solid rgba(17, 24, 39, 0.8);
+  outline-offset: 2px;
+}
+
+.cd-ctrl-btn.is-primary {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f1efe8 100%
+  );
+  border-color: rgba(24, 24, 27, 0.14);
+  color: #111827;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 14px rgba(20, 24, 28, 0.10);
+}
+
+.cd-ctrl-btn.is-primary:hover {
+  background: #efede6;
+  border-color: rgba(24, 24, 27, 0.22);
+  filter: none;
+}
+
+.cd-scrub-wrap {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.cd-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: #52525b;
+  flex: none;
+}
+
+.cd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.cd-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(92, 38, 32, 0.95) var(--seek, 0%),
+    #e4e4e7 var(--seek, 0%)
+  );
+}
+
+.cd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffffff 0%,
+    #dcdfe3 55%,
+    #aeb4bb 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  margin-top: -6px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 1px 4px rgba(20, 24, 28, 0.25);
+}
+
+.cd-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #e4e4e7;
+}
+
+.cd-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(92, 38, 32, 0.95);
+}
+
+.cd-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffffff 0%,
+    #dcdfe3 55%,
+    #aeb4bb 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 1px 4px rgba(20, 24, 28, 0.25);
+}
+
+.cd-range:focus-visible {
+  outline: 2px solid rgba(17, 24, 39, 0.8);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* Bottom-Right Horizontal Scrollable CD Dock */
+.cd-rack-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.cd-rack-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cd-rack-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.cd-rack-hint {
+  font-size: 0.72rem;
+  color: var(--slate-muted);
+}
+
+.cd-rack-scroller {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: 1rem 0.65rem;
+  padding: 0.75rem 0.1rem 0.25rem;
+}
+
+.cd-disc-card {
+  min-width: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--graphite);
+  text-align: center;
+}
+
+.cd-disc-card:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 3px;
+}
+
+.cd-disc-visual-wrap {
+  display: block;
+  position: relative;
+  width: min(82px, 100%);
+}
+
+.cd-disc-visual {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    0 8px 18px -6px rgba(10, 22, 26, 0.35),
+    0 0 0 1px rgba(10, 22, 26, 0.18);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+
+.cd-disc-card:hover .cd-disc-visual {
+  transform: translateY(-6px) scale(1.06) rotate(12deg);
+  box-shadow:
+    0 14px 26px -8px rgba(20, 20, 20, 0.38),
+    0 0 0 2px #111111;
+}
+
+.cd-disc-card.is-selected .cd-disc-visual {
+  box-shadow:
+    0 12px 24px -8px rgba(20, 20, 20, 0.45),
+    0 0 0 2px #111111;
+}
+
+.cd-disc-card.is-playing .cd-disc-cover {
+  animation: cdSpin 4.8s linear infinite;
+}
+
+.cd-disc-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* CD Collection only: subtle polycarbonate sheen + concentric grooves.
+   Scoped to the rack so the shared turntable disc styling is untouched. */
+.cd-rack-wrap .cd-hologram-sheen {
+  background: conic-gradient(
+    from 15deg,
+    rgba(255, 255, 255, 0.20) 0deg,
+    rgba(255, 255, 255, 0) 48deg,
+    rgba(255, 255, 255, 0.10) 118deg,
+    rgba(255, 255, 255, 0) 175deg,
+    rgba(255, 255, 255, 0.18) 215deg,
+    rgba(255, 255, 255, 0) 285deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  opacity: 0.75;
+}
+
+.cd-disc-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.09) 0,
+      rgba(255, 255, 255, 0.09) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle,
+      transparent 0%,
+      transparent 60%,
+      rgba(0, 0, 0, 0.08) 90%,
+      rgba(0, 0, 0, 0.16) 100%
+    );
+  opacity: 0.55;
+}
+
+.cd-rack-wrap .cd-inner-ring {
+  width: 30%;
+  height: 30%;
+  background: radial-gradient(
+    circle,
+    #0c0d10 0%,
+    #0c0d10 30%,
+    #3a3f47 32%,
+    rgba(214, 220, 228, 0.95) 36%,
+    rgba(248, 250, 252, 0.98) 62%,
+    rgba(148, 163, 184, 0.85) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 23, 42, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.cd-disc-now {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #141414;
+  color: #ffffff;
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(20, 20, 20, 0.35);
+  pointer-events: none;
+}
+
+.cd-disc-title {
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--graphite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-disc-artist {
+  width: 100%;
+  font-size: 0.65rem;
+  line-height: 1.1;
+  color: var(--slate-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes cdSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cdStrobePulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 960px) {
+  .cd-stage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-deck-frame {
+    max-width: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-ctrl-btn {
+    transition: none;
+  }
+
+  .cd-groove-sheen,
+  .cd-mounted-rotator,
+  .cd-now-playing.is-playing .cd-np-bars i,
+  .cd-disc-card.is-playing .cd-disc-cover,
+  .cd-strobe-glow.is-active {
+    animation: none;
+  }
+}

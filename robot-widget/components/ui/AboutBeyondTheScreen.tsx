@@ -6,6 +6,7 @@ import { TestimonialHighlight, type Testimonial } from './TestimonialHighlight'
 import { ApertureLensStage } from './ApertureLensStage'
 import { FilmReel } from './FilmReel'
 import { FILM_REEL_ITEMS } from './filmReelItems'
+import { CdPlayerSection } from './vinyl-music-player/CdPlayerSection'
 
 const ENTRY_SWEEP = {
   from: 'center' as const,
@@ -359,27 +360,8 @@ export function PersonalModeExperience({
             </div>
           </div>
 
-          <div className="abm-vinyl-panel" data-abm-slot="vinyl-player">
-            <div className="abm-vinyl-visual" aria-hidden="true">
-              <div className="abm-vinyl-sleeve">
-                <span className="abm-placeholder-tag">ALBUM ART</span>
-              </div>
-              <div className="abm-vinyl-disc">
-                <div className="abm-vinyl-label">
-                  <span>SIDE A</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="abm-vinyl-info">
-              <span className="abm-eyebrow">Track Slot · Ready for Player</span>
-              <h3 className="abm-vinyl-title">Track Title Placeholder</h3>
-              <p className="abm-vinyl-artist">Artist Name · Album · Year</p>
-              <div className="abm-vinyl-controls-preview" aria-label="Future player controls placeholder">
-                <span className="abm-vinyl-chip">No autoplay</span>
-                <span className="abm-vinyl-chip">Interactive player slot</span>
-              </div>
-            </div>
+          <div data-abm-slot="vinyl-player" className="vinyl-player-scope">
+            <CdPlayerSection isActive={isActive} />
           </div>
         </div>
       </section>
