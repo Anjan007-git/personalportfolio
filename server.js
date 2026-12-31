@@ -34,13 +34,15 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.mp3': 'audio/mpeg',
   '.pdf': 'application/pdf',
   '.rsc': 'text/x-component; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 };
 
-function sendFile(res, filePath, contentType, cacheControl) {
+function sendFile(res, filePath, contentType, cacheControl, req) {
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -51,15 +53,52 @@ function sendFile(res, filePath, contentType, cacheControl) {
     const ext = path.extname(filePath).toLowerCase();
     const mime = contentType || MIME_TYPES[ext] || 'application/octet-stream';
     const isMedia = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.ico'].includes(ext);
-    const isUnhashedComponentCss = ext === '.css' && filePath.includes(path.sep + 'components' + path.sep);
+    const isAudio = ext === '.mp3';
+    const isUnhashedComponentCss = ext === '.css' && (filePath.includes(path.sep + 'components' + path.sep) || filePath.includes(path.sep + 'music' + path.sep));
     const cache = cacheControl || (ext === '.html' || ext === '.js' || isMedia || isUnhashedComponentCss ? 'no-cache, must-revalidate' : 'public, max-age=31536000, immutable');
 
-    res.writeHead(200, {
+    const rangeHeader = req && req.headers ? req.headers.range : null;
+    if (isAudio && rangeHeader) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader);
+      if (m) {
+        let start = m[1] === '' ? 0 : parseInt(m[1], 10);
+        let end = m[2] === '' ? stats.size - 1 : parseInt(m[2], 10);
+        if (m[1] === '' && m[2] !== '') {
+          const suffix = parseInt(m[2], 10);
+          start = Math.max(0, stats.size - suffix);
+          end = stats.size - 1;
+        }
+        if (start >= stats.size || end >= stats.size || start > end) {
+          res.writeHead(416, {
+            'Content-Range': `bytes */${stats.size}`,
+            'Accept-Ranges': 'bytes',
+            'Access-Control-Allow-Origin': '*'
+          });
+          res.end();
+          return;
+        }
+        res.writeHead(206, {
+          'Content-Type': mime,
+          'Content-Length': end - start + 1,
+          'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+          'Accept-Ranges': 'bytes',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': cache
+        });
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+        return;
+      }
+    }
+
+    const headers = {
       'Content-Type': mime,
       'Content-Length': stats.size,
       'Access-Control-Allow-Origin': '*',
       'Cache-Control': cache
-    });
+    };
+    if (isAudio) headers['Accept-Ranges'] = 'bytes';
+
+    res.writeHead(200, headers);
 
     const stream = fs.createReadStream(filePath);
     stream.pipe(res);
@@ -244,7 +283,7 @@ const server = http.createServer((req, res) => {
 
   // If path exists and is a file
   if (fs.existsSync(localPath) && fs.statSync(localPath).isFile()) {
-    return sendFile(res, localPath);
+    return sendFile(res, localPath, null, null, req);
   }
 
   // If directory, look for index.html
