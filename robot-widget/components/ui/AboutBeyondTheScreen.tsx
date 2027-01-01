@@ -7,6 +7,7 @@ import { ApertureLensStage } from './ApertureLensStage'
 import { FilmReel } from './FilmReel'
 import { FILM_REEL_ITEMS } from './filmReelItems'
 import { CdPlayerSection } from './vinyl-music-player/CdPlayerSection'
+import { ComicText } from './ComicText'
 
 const ENTRY_SWEEP = {
   from: 'center' as const,
@@ -298,7 +299,9 @@ export function PersonalModeExperience({
             <div className="abm-marvel" aria-labelledby="abm-marvel-heading">
               <div className="abm-editorial-head">
                 <p className="abm-editorial-eyebrow">MOVIE NIGHT FAVOURITES</p>
-                <h3 id="abm-marvel-heading" className="abm-editorial-title">My Marvel top three.</h3>
+                <h3 id="abm-marvel-heading" className="abm-editorial-title">
+                  <ComicText fontSize={2.65}>My Marvel top three.</ComicText>
+                </h3>
               </div>
 
               <ol className="abm-marvel-grid">

@@ -2679,6 +2679,13 @@ function ensureStylesheet() {
     link.setAttribute('data-vinyl-player-css', '1')
     document.head.appendChild(link)
   }
+  if (!document.querySelector('link[data-comic-font="1"]')) {
+    const fontLink = document.createElement('link')
+    fontLink.rel = 'stylesheet'
+    fontLink.href = 'https://fonts.googleapis.com/css2?family=Bangers&display=swap'
+    fontLink.setAttribute('data-comic-font', '1')
+    document.head.appendChild(fontLink)
+  }
 }
 
 function renderState(state: MountState) {
